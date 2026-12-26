@@ -15,8 +15,12 @@
             data-enable-system="true"
             data-enable-color-scheme="true"
             data-themes='["light","dark","sepia","midnight","auto"]'></script>
-    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css" />
+    <style>
+        /* Order matters: Tailwind utilities must beat the site's own CSS */
+        @layer theme, base, site, components, utilities;
+        @import url("css/app.css") layer(site);
+    </style>
+    <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link href="BlazorThemesWebTest.styles.css" rel="stylesheet" />
 </head>
