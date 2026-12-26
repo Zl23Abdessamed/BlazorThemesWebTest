@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BlazorThemesWebTest</title>
     <base href="https://zl23abdessamed.github.io/BlazorThemesWebTest/" />
+    <!-- BlazorThemes 2.0.0 resolver script: must come BEFORE stylesheets to prevent a flash of the wrong theme.
+         Keep these data attributes in sync with the ThemeOptions in App.razor. -->
+    <script src="_content/BlazorThemes/BlazorThemesThemeResolver.js"
+            data-blazor-themes-bootstrap
+            data-storage-key="blazor-themes-showcase"
+            data-attribute-name="data-theme"
+            data-enable-system="true"
+            data-enable-color-scheme="true"
+            data-themes='["light","dark","sepia","midnight","auto"]'></script>
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -35,7 +44,6 @@
                 </div>
             </div>
         </div>
-
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>

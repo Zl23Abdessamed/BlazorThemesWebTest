@@ -1,0 +1,559 @@
+/* ============================================
+   CODE BLOCK STYLES
+   ============================================ */
+
+.docs-page-main-container {
+    padding-top : 7rem !important;
+}
+
+/* Pre code blocks */
+pre {
+    position: relative;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    overflow-x: auto;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    font-size: 0.875rem;
+    overflow: hidden;
+}
+
+    pre:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Code inside pre blocks */
+    pre code {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: var(--text-primary);
+        font-size: inherit;
+        font-weight: inherit;
+        border-radius: 0;
+        display: block;
+        white-space: pre;
+        word-wrap: normal;
+        overflow-wrap: normal;
+    }
+
+    /* Enhanced pre styling with gradient borders */
+    pre::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        border-radius: inherit;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    pre:hover::before {
+        opacity: 0.1;
+    }
+  
+    pre:hover::after {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Language indicator */
+    pre[data-language]::before {
+        content: attr(data-language);
+        position: absolute;
+        top: -10px;
+        left: 1rem;
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        z-index: 3;
+        box-shadow: var(--shadow-sm);
+    }
+
+/* Syntax highlighting colors */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.token.punctuation {
+    color: var(--text-secondary);
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: var(--accent-danger);
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: var(--accent-success);
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+    color: var(--accent-warning);
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: var(--accent-primary);
+    font-weight: 600;
+}
+
+.token.function,
+.token.class-name {
+    color: var(--accent-secondary);
+    font-weight: 600;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+    color: var(--accent-primary);
+}
+
+/* Razor-specific syntax highlighting */
+.token.razor-directive {
+    color: var(--accent-primary);
+    font-weight: 700;
+}
+
+.token.razor-code {
+    color: var(--accent-secondary);
+    background: var(--accent-primary-alpha);
+    padding: 0.1rem 0.2rem;
+    border-radius: 0.25rem;
+}
+
+.token.html-tag {
+    color: var(--accent-danger);
+}
+
+.token.html-attribute {
+    color: var(--accent-warning);
+}
+
+/* Code block with title */
+.code-block-wrapper {
+    position: relative;
+    margin: 2rem 0;
+}
+
+.code-block-title {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 1rem 1rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.code-block-wrapper pre {
+    margin-top: 0;
+    border-radius: 0 0 1rem 1rem;
+    border-top: none;
+}
+
+/* Scrollbar styling for code blocks */
+
+
+/* Multi-line code emphasis */
+.code-highlight {
+    position: relative;
+    display: block;
+    background: var(--accent-primary-alpha);
+    margin: 0 -1.5rem;
+    padding: 0 1.5rem;
+    border-left: 4px solid var(--accent-primary);
+}
+
+/* Code block variants */
+.code-block-success pre {
+    border-color: var(--accent-success);
+}
+
+    .code-block-success pre::before {
+        background: var(--accent-success);
+    }
+
+.code-block-warning pre {
+    border-color: var(--accent-warning);
+}
+
+    .code-block-warning pre::before {
+        background: var(--accent-warning);
+    }
+
+.code-block-danger pre {
+    border-color: var(--accent-danger);
+}
+
+    .code-block-danger pre::before {
+        background: var(--accent-danger);
+    }
+
+/* Line numbers */
+.line-numbers {
+    position: relative;
+    padding-left: 3em;
+}
+
+    .line-numbers::before {
+        content: counter(line-number);
+        counter-increment: line-number;
+        position: absolute;
+        left: 0;
+        width: 2.5em;
+        text-align: right;
+        color: var(--text-muted);
+        font-size: 0.8em;
+        line-height: inherit;
+        pointer-events: none;
+        user-select: none;
+    }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    pre {
+        padding: 1rem;
+        font-size: 0.8rem;
+        border-radius: 0.75rem;
+        margin: 0.75rem 0;
+    }
+
+        pre::after {
+            display: none;
+        }
+
+    .code-block-title {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+}
+
+/* Animation for code appearance */
+
+
+pre {
+    animation: codeSlideIn 0.5s ease-out;
+}
+
+    /* Focus and accessibility */
+    pre:focus-within {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+    }
+
+/* Dark theme adjustments */
+[data-theme="dark"] pre {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .token.comment,
+[data-theme="dark"] .token.prolog,
+[data-theme="dark"] .token.doctype,
+[data-theme="dark"] .token.cdata {
+    color: #6b7280;
+}
+
+/* Interactive code blocks */
+.interactive-code {
+    position: relative;
+    overflow: hidden;
+}
+
+    .interactive-code::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+        transition: left 0.8s ease;
+    }
+
+    .interactive-code:hover::before {
+        left: 100%;
+    }
+
+/* Documentation specific enhancements */
+.documentation-page pre {
+    position: relative;
+    margin: 1.5rem 0;
+    border-radius: 1.25rem;
+    background: var(--bg-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-light);
+}
+
+.documentation-page .card pre {
+    background: var(--bg-elevated);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.docs-version-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.5rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+}
+
+.docs-new-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    background: var(--accent-primary-light);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-muted);
+}
+
+.docs-table {
+    background: transparent;
+    color: var(--text-primary);
+}
+
+.docs-table th {
+    color: var(--text-secondary);
+}
+
+.docs-page {
+    padding: 7rem 1.25rem 4rem;
+    color: var(--bt-color-foreground, #0f172a);
+}
+
+.docs-container {
+    width: min(100%, 68rem);
+    margin-inline: auto;
+}
+
+.docs-page .docs-intro {
+    margin-bottom: 2rem;
+}
+
+.docs-page .docs-intro h1 {
+    margin: 0;
+    color: var(--bt-color-foreground, #0f172a);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+}
+
+.docs-page .docs-version-badge {
+    vertical-align: middle;
+}
+
+.docs-page .docs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 3rem;
+    padding: 0.75rem;
+    border: 1px solid var(--bt-color-border, #e2e8f0);
+    border-radius: 0.9rem;
+    background: var(--bt-color-surface, #f8fafc);
+}
+
+.docs-page .docs-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.6rem;
+    color: var(--bt-color-foreground, #0f172a);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.docs-page .docs-nav a:hover,
+.docs-page .docs-nav a:focus-visible {
+    background: var(--bt-color-background, #ffffff);
+    color: var(--bt-color-primary, #2563eb);
+}
+
+.docs-page .docs-section {
+    scroll-margin-top: 7rem;
+}
+
+.docs-page .docs-section > h2 {
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--bt-color-border, #e2e8f0);
+    color: var(--bt-color-foreground, #0f172a);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.docs-page .docs-section > h2 .docs-new-badge {
+    vertical-align: middle;
+}
+
+.docs-page .docs-card {
+    overflow: hidden;
+    border: 1px solid var(--bt-color-border, #e2e8f0);
+    border-radius: 0.9rem;
+    background: var(--bt-color-surface, #f8fafc);
+    color: var(--bt-color-foreground, #0f172a);
+    box-shadow: var(--shadow-sm);
+}
+
+.docs-page .docs-card-body {
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.docs-page .docs-card-body > :last-child {
+    margin-bottom: 0;
+}
+
+.docs-page .docs-card-body h3,
+.docs-page .docs-card-body h5 {
+    color: var(--bt-color-foreground, #0f172a);
+    font-weight: 700;
+}
+
+.docs-page .docs-card-body h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.docs-page .docs-card-body h5 {
+    font-size: 1rem;
+}
+
+.docs-page .docs-card-body p,
+.docs-page .docs-card-body li {
+    color: var(--bt-color-foreground, #0f172a);
+    line-height: 1.7;
+}
+
+.docs-page .docs-card-body a {
+    color: var(--bt-color-primary, #2563eb);
+}
+
+.docs-page .docs-card-body :not(pre) > code {
+    padding: 0.12em 0.35em;
+    border: 1px solid var(--bt-color-border, #e2e8f0);
+    border-radius: 0.35rem;
+    background: var(--bt-color-background, #ffffff);
+    color: var(--bt-color-foreground, #0f172a);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.docs-page .docs-card-body pre {
+    max-width: 100%;
+    margin: 1rem 0;
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--bt-color-border, #e2e8f0);
+    border-radius: 0.7rem;
+    background: var(--bt-color-background, #ffffff);
+    color: var(--bt-color-foreground, #0f172a);
+    box-shadow: none;
+    white-space: pre;
+}
+
+.docs-page .docs-card-body pre:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.docs-page .docs-card-body pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.875rem;
+}
+
+.docs-page .docs-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-color: var(--bt-color-border, #e2e8f0);
+    color: var(--bt-color-foreground, #0f172a);
+    vertical-align: middle;
+}
+
+.docs-page .docs-table > :not(caption) > * > * {
+    padding: 0.65rem 0.75rem;
+    border-color: var(--bt-color-border, #e2e8f0);
+    background: transparent;
+    color: var(--bt-color-foreground, #0f172a);
+}
+
+.docs-page .docs-table th {
+    color: var(--bt-color-muted, #64748b);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .docs-page {
+        padding-inline: 1rem;
+    }
+
+    .docs-page .docs-nav {
+        flex-wrap: nowrap;
+        margin-bottom: 2rem;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+    }
+
+    .docs-page .docs-nav a {
+        flex: 0 0 auto;
+    }
+
+    .docs-page .docs-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}

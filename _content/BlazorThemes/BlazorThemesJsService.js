@@ -1,21 +1,24 @@
+import './BlazorThemesThemeResolver.js';
+
 class ThemeManager {
     static themes = ['light', 'dark', 'auto']; // Extensible theme list
     static storageKey = 'theme';
     static attributeName = 'data-theme';
     static enableSystem = true;
     static enableColorScheme = true;
-    static disableTransitionOnChange = true;
     static forcedTheme = null;
     static nonce = null;
     static customThemes = new Set();
+    static customThemeVariables = new Map();
+    static customThemeStyles = new Map();
     static observers = new Set();
     static colorSchemeChangeListeners = new Set();
 
-    // Enhanced features
     static debounceDelay = 150;
-    static transitionDuration = 300;
-    static transitionType = 'fade';
     static enableScheduling = false;
+    static selectedTheme = 'auto';
+    static resolvedTheme = 'light';
+    static _lastNotifiedState = null;
     static scheduleConfig = {
         lightStart: '06:00',
         darkStart: '18:00',
@@ -23,48 +26,89 @@ class ThemeManager {
     };
 
     // Internal state
-    static _debounceTimer = null;
+    static _systemDebounceTimer = null;
+    static _storageDebounceTimer = null;
     static _schedulingTimer = null;
-    static _isTransitioning = false;
-    static _transitionElement = null;
+    static _storageHandler = null;
+    static _visibilityChangeHandler = null;
 
-    // REPLACE the old init function with this one
 
     static init(options = {}) {
-        // Hold onto the custom themes from the options before doing anything else.
-        const customThemesFromOptions = options.customThemes || [];
+        this.destroy();
+        this._lastNotifiedState = null;
+        this.themes = ['light', 'dark', 'auto'];
+        this.customThemes.clear();
+        this.customThemeVariables.clear();
+        this.customThemeStyles.clear();
+        this.storageKey = 'theme';
+        this.attributeName = 'data-theme';
+        this.enableSystem = true;
+        this.enableColorScheme = true;
+        this.forcedTheme = null;
+        this.nonce = null;
+        this.debounceDelay = 150;
+        this.enableScheduling = false;
+        this.scheduleConfig = {
+            lightStart: '06:00',
+            darkStart: '18:00',
+            timezone: 'local'
+        };
 
-        // CRITICAL FIX: Remove customThemes from the options object before assigning.
-        // This prevents Object.assign from overwriting our Set with an Array.
-        if (options.customThemes) {
-            delete options.customThemes;
+        if (!options || typeof options !== 'object' || Array.isArray(options)) {
+            options = {};
         }
 
-        // Now, safely apply the rest of the configuration options.
-        Object.assign(this, options);
+        const defaultThemes = ['light', 'dark', 'auto'];
+        const requestedThemes = Array.isArray(options.themes) ? options.themes : defaultThemes;
+        const normalizedThemes = [...new Set(requestedThemes.filter(
+            theme => typeof theme === 'string' && theme.trim().length > 0
+        ))];
+        this.themes = normalizedThemes.length > 0 ? normalizedThemes : defaultThemes;
 
-        // Now, loop through the themes from options and add them to our existing Set.
-        if (customThemesFromOptions && Array.isArray(customThemesFromOptions)) {
-            customThemesFromOptions.forEach(theme => {
-                this.customThemes.add(theme);
-            });
+        if (typeof options.storageKey === 'string') this.storageKey = options.storageKey;
+        if (typeof options.attributeName === 'string') this.attributeName = options.attributeName;
+        if (typeof options.enableSystem === 'boolean') this.enableSystem = options.enableSystem;
+        if (typeof options.enableColorScheme === 'boolean') this.enableColorScheme = options.enableColorScheme;
+        if (typeof options.nonce === 'string' || options.nonce === null) this.nonce = options.nonce;
+        if (Number.isFinite(options.debounceDelay) && options.debounceDelay >= 0) {
+            this.debounceDelay = options.debounceDelay;
+        }
+        if (typeof options.enableScheduling === 'boolean') this.enableScheduling = options.enableScheduling;
+
+        const suppliedSchedule = options.scheduleConfig;
+        if (suppliedSchedule && typeof suppliedSchedule === 'object' && !Array.isArray(suppliedSchedule)) {
+            const lightStart = this.parseTime(suppliedSchedule.lightStart);
+            const darkStart = this.parseTime(suppliedSchedule.darkStart);
+            this.scheduleConfig = {
+                lightStart: lightStart === null ? this.scheduleConfig.lightStart : suppliedSchedule.lightStart,
+                darkStart: darkStart === null ? this.scheduleConfig.darkStart : suppliedSchedule.darkStart,
+                timezone: typeof suppliedSchedule.timezone === 'string'
+                    ? suppliedSchedule.timezone
+                    : this.scheduleConfig.timezone
+            };
         }
 
-        // Now that the customThemes Set is correctly populated,
-        // add all custom themes to the main 'themes' array.
+        const customThemesFromOptions = Array.isArray(options.customThemes)
+            ? [...new Set(options.customThemes.filter(
+                theme => typeof theme === 'string' && theme.trim().length > 0
+            ))]
+            : [];
+        customThemesFromOptions.forEach(theme => this.customThemes.add(theme));
+
         this.customThemes.forEach(theme => {
             if (!this.themes.includes(theme)) {
                 this.themes.push(theme);
             }
         });
 
-        // --- The rest of the function remains the same ---
-
-        // Setup transition styles
-        this.setupTransitionStyles();
+        this.forcedTheme = typeof options.forcedTheme === 'string' &&
+            this.themes.includes(options.forcedTheme)
+            ? options.forcedTheme
+            : null;
 
         // Prevent flash by immediately setting the theme
-        this.applyTheme(this.getPreferredTheme(), false);
+        this.selectedTheme = this.getStoredTheme() || this.getDefaultTheme();
+        this.applyTheme(this.selectedTheme, false);
 
         // Watch for system theme changes only if system is enabled
         if (this.enableSystem) {
@@ -73,11 +117,6 @@ class ThemeManager {
 
         // Sync across tabs
         this.setupStorageSync();
-
-        // Setup color scheme meta tag if enabled
-        if (this.enableColorScheme) {
-            this.updateColorScheme();
-        }
 
         // Setup theme scheduling if enabled
         if (this.enableScheduling) {
@@ -88,96 +127,31 @@ class ThemeManager {
         this.notifyObservers();
     }
 
-    static setupTransitionStyles() {
-        const style = document.createElement('style');
-        style.id = 'theme-transition-styles';
-
-        const css = `
-            .theme-transition-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vw;
-                height: 100vh;
-                pointer-events: none;
-                z-index: 999999;
-                transition: opacity ${this.transitionDuration}ms ease;
-            }
-            
-            .theme-transition-fade {
-                background: var(--theme-transition-color, #000);
-                opacity: 0;
-            }
-            
-            .theme-transition-fade.active {
-                opacity: 0.3;
-            }
-            
-            .theme-transition-slide {
-                background: linear-gradient(90deg, 
-                    var(--theme-transition-color, #000) 0%, 
-                    var(--theme-transition-color, #000) 50%, 
-                    transparent 50%, 
-                    transparent 100%);
-                transform: translateX(-100%);
-                transition: transform ${this.transitionDuration}ms cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            
-            .theme-transition-slide.active {
-                transform: translateX(0);
-            }
-            
-            .theme-transition-ripple {
-                background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), 
-                    var(--theme-transition-color, #000) 0%, 
-                    var(--theme-transition-color, #000) 0%, 
-                    transparent 0%);
-                transition: background ${this.transitionDuration}ms cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            
-            .theme-transition-ripple.active {
-                background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), 
-                    var(--theme-transition-color, #000) 0%, 
-                    var(--theme-transition-color, #000) 150%, 
-                    transparent 150%);
-            }
-            
-            .theme-transition-blur {
-                backdrop-filter: blur(0px);
-                background: rgba(0, 0, 0, 0);
-                transition: backdrop-filter ${this.transitionDuration}ms ease, 
-                           background ${this.transitionDuration}ms ease;
-            }
-            
-            .theme-transition-blur.active {
-                backdrop-filter: blur(10px);
-                background: rgba(0, 0, 0, 0.1);
-            }
-        `;
-
-        style.textContent = css;
-        if (this.nonce) style.nonce = this.nonce;
-        document.head.appendChild(style);
-    }
-
     static setupThemeScheduling() {
         this.updateScheduledTheme();
 
         // Check every minute for theme updates
-        this._schedulingTimer = setInterval(() => {
-            this.updateScheduledTheme();
-        }, 60000);
+        if (!this._schedulingTimer) {
+            this._schedulingTimer = setInterval(() => {
+                this.updateScheduledTheme();
+            }, 60000);
+        }
 
         // Also check when page becomes visible
-        document.addEventListener('visibilitychange', () => {
+        if (this._visibilityChangeHandler) {
+            document.removeEventListener('visibilitychange', this._visibilityChangeHandler);
+        }
+        this._visibilityChangeHandler = () => {
             if (!document.hidden) {
                 this.updateScheduledTheme();
             }
-        });
+        };
+        document.addEventListener('visibilitychange', this._visibilityChangeHandler);
     }
 
     static updateScheduledTheme() {
-        if (!this.enableScheduling || this.forcedTheme || !this.scheduleConfig) return;
+        if (!this.enableScheduling || this.forcedTheme || !this.scheduleConfig ||
+            this.selectedTheme !== 'auto') return;
 
         const now = new Date();
         const currentTime = now.getHours() * 60 + now.getMinutes();
@@ -185,29 +159,28 @@ class ThemeManager {
         // Parse schedule times
         const lightStart = this.parseTime(this.scheduleConfig.lightStart);
         const darkStart = this.parseTime(this.scheduleConfig.darkStart);
+        if (lightStart === null || darkStart === null) return;
 
         // Determine if it should be dark theme
         let shouldBeDark;
         if (lightStart < darkStart) {
-            // Normal case: light 6:00-18:00, dark 18:00-6:00
             shouldBeDark = currentTime >= darkStart || currentTime < lightStart;
         } else {
-            // Inverted case: light 18:00-6:00, dark 6:00-18:00
             shouldBeDark = currentTime >= darkStart && currentTime < lightStart;
         }
 
         const scheduledTheme = shouldBeDark ? 'dark' : 'light';
-        const currentTheme = this.getStoredTheme();
-
-        // Only change if current theme is auto or matches the scheduled theme
-        if (!currentTheme || currentTheme === 'auto') {
-            if (this.getResolvedTheme() !== scheduledTheme) {
-                this.applyThemeWithTransition(scheduledTheme, false);
-            }
+        if (this.getResolvedTheme() !== scheduledTheme) {
+            this.applyResolvedTheme(scheduledTheme);
         }
     }
 
     static parseTime(timeStr) {
+        if (typeof timeStr !== 'string' ||
+            !/^(?:[0-9]|[01][0-9]|2[0-3]):[0-5][0-9]$/.test(timeStr)) {
+            return null;
+        }
+
         const [hours, minutes] = timeStr.split(':').map(Number);
         return hours * 60 + minutes;
     }
@@ -215,15 +188,18 @@ class ThemeManager {
     static setupSystemThemeWatcher() {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         const handler = (e) => {
-            this.debouncedThemeUpdate(() => {
-                const currentTheme = this.getStoredTheme();
-                if (!currentTheme || currentTheme === 'auto') {
-                    this.applyThemeWithTransition(this.getPreferredTheme());
+            this.debouncedThemeUpdate('system', () => {
+                if (this.selectedTheme === 'auto' && !this.enableScheduling) {
+                    this.applyTheme(this.selectedTheme, false);
                 }
                 this.notifySystemThemeChange(e.matches ? 'dark' : 'light');
+                this.notifyObservers();
             });
         };
 
+        if (this._systemThemeHandler && this._systemMediaQuery) {
+            this._systemMediaQuery.removeEventListener('change', this._systemThemeHandler);
+        }
         mediaQuery.addEventListener('change', handler);
 
         // Store reference for cleanup
@@ -232,168 +208,38 @@ class ThemeManager {
     }
 
     static setupStorageSync() {
-        window.addEventListener('storage', (event) => {
+        if (this._storageHandler) {
+            window.removeEventListener('storage', this._storageHandler);
+        }
+        this._storageHandler = (event) => {
             if (event.key === this.storageKey) {
-                this.debouncedThemeUpdate(() => {
-                    const newTheme = event.newValue || this.getSystemTheme();
-                    this.applyThemeWithTransition(newTheme, false);
+                this.debouncedThemeUpdate('storage', () => {
+                    const newTheme = event.newValue === null
+                        ? this.getDefaultTheme()
+                        : event.newValue;
+                    if (this.themes.includes(newTheme)) {
+                        this.applyTheme(newTheme, false);
+                    }
                 });
             }
-        });
+        };
+        window.addEventListener('storage', this._storageHandler);
     }
 
-    static debouncedThemeUpdate(callback) {
-        if (this._debounceTimer) {
-            clearTimeout(this._debounceTimer);
+    static debouncedThemeUpdate(source, callback) {
+        const timerProperty = source === 'system' ? '_systemDebounceTimer' : '_storageDebounceTimer';
+        if (this[timerProperty]) {
+            clearTimeout(this[timerProperty]);
         }
 
-        this._debounceTimer = setTimeout(() => {
+        this[timerProperty] = setTimeout(() => {
+            this[timerProperty] = null;
             callback();
-            this._debounceTimer = null;
         }, this.debounceDelay);
     }
 
-    static async applyThemeWithTransition(theme, persist = true, transitionOptions = {}) {
-        if (this._isTransitioning) return;
-
-        if (!this.themes.includes(theme)) {
-            console.warn(`Invalid theme: ${theme}`);
-            theme = this.getPreferredTheme();
-        }
-        const currentTheme = this.getResolvedTheme();
-        const resolvedNewTheme = theme === 'auto' ? this.getSystemTheme() : theme;
-
-        // Skip transition if theme hasn't actually changed
-        if (currentTheme === resolvedNewTheme) {
-            if (persist) this.persistTheme(theme);
-            return;
-        }
-
-        // Apply transition if enabled and themes are different
-        if (!this.disableTransitionOnChange && this.transitionType !== 'none') {
-            await this.performThemeTransition(theme, persist, transitionOptions);
-        } else {
-            this.applyTheme(theme, persist);
-        }
-    }
-
-    // AFTER THE FIX
-    static async performThemeTransition(newTheme, persist, options = {}) {
-        this._isTransitioning = true;
-
-        // CRITICAL FIX: Guard against null options passed from Blazor.
-        const finalOptions = options || {};
-
-        const transitionType = finalOptions.type || this.transitionType;
-        const duration = finalOptions.duration || this.transitionDuration;
-
-        // Create transition overlay - Pass the guarded object!
-        this.createTransitionOverlay(transitionType, finalOptions);
-
-        try {
-            // Start transition
-            await this.startTransition(transitionType);
-
-            // Apply theme during transition
-            setTimeout(() => {
-                this.applyTheme(newTheme, persist);
-            }, duration / 2);
-
-            // End transition
-            setTimeout(async () => {
-                await this.endTransition();
-                this._isTransitioning = false;
-            }, duration);
-
-        } catch (error) {
-            console.error('Theme transition failed:', error);
-            this.applyTheme(newTheme, persist);
-            this._isTransitioning = false;
-        }
-        finally {
-            if (this._transitionElement) {
-                this._transitionElement.remove();
-                this._transitionElement = null;
-            }
-            this._isTransitioning = false;
-        }
-    }
-
-    static createTransitionOverlay(type, options) {
-        // Remove existing overlay
-        if (this._transitionElement) {
-            this._transitionElement.remove();
-        }
-
-        const overlay = document.createElement('div');
-        overlay.className = `theme-transition-overlay theme-transition-${type}`;
-
-        // Set transition color based on target theme
-        const targetTheme = options.targetTheme || 'dark';
-        const transitionColor = targetTheme === 'dark' ? '#000000' : '#ffffff';
-        overlay.style.setProperty('--theme-transition-color', transitionColor);
-
-        // Special handling for ripple effect
-        if (type === 'ripple' && options.clickPosition) {
-            const { x, y } = options.clickPosition;
-            overlay.style.setProperty('--ripple-x', `${x}px`);
-            overlay.style.setProperty('--ripple-y', `${y}px`);
-        }
-
-        document.body.appendChild(overlay);
-        this._transitionElement = overlay;
-    }
-
-    static async startTransition(type) {
-        return new Promise((resolve) => {
-            if (!this._transitionElement) {
-                resolve();
-                return;
-            }
-
-            // Force reflow
-            this._transitionElement.offsetHeight;
-
-            // Start transition
-            this._transitionElement.classList.add('active');
-
-            // Resolve after transition starts
-            setTimeout(resolve, 50);
-        });
-    }
-
-    static async endTransition() {
-        return new Promise((resolve) => {
-            if (!this._transitionElement) {
-                resolve();
-                return;
-            }
-
-            const element = this._transitionElement;
-
-            // End transition
-            element.classList.remove('active');
-
-            // Remove element after transition
-            setTimeout(() => {
-                if (element.parentNode) {
-                    element.parentNode.removeChild(element);
-                }
-                if (this._transitionElement === element) {
-                    this._transitionElement = null;
-                }
-                resolve();
-            }, this.transitionDuration);
-        });
-    }
-
     static getPreferredTheme() {
-        if (this.forcedTheme) return this.forcedTheme;
-
-        const storedTheme = this.getStoredTheme();
-        if (storedTheme && storedTheme !== 'auto') return storedTheme;
-
-        return this.enableSystem ? this.getSystemTheme() : 'light';
+        return this.forcedTheme || this.selectedTheme;
     }
 
     static getStoredTheme() {
@@ -406,148 +252,128 @@ class ThemeManager {
         }
     }
 
+    static getDefaultTheme() {
+        return this.themes.includes('auto') ? 'auto' : this.themes[0] || 'auto';
+    }
+
     static getSystemTheme() {
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
     static applyTheme(theme, persist = true) {
-        // Handle forced theme
-        if (this.forcedTheme) {
-            theme = this.forcedTheme;
-            persist = false;
+        if (!this.themes.includes(theme)) return false;
+
+        if (!this.forcedTheme) {
+            this.selectedTheme = theme;
+            if (persist) {
+                this.persistTheme(theme);
+            }
         }
 
-        // Validate theme
-        if (!this.themes.includes(theme)) {
-            theme = 'light';
-        }
+        const resolvedTheme = globalThis.BlazorThemesThemeResolver.resolveTheme(
+            this.forcedTheme || this.selectedTheme,
+            this.getSystemTheme(),
+            this.forcedTheme,
+            this.enableSystem);
 
-        // Resolve 'auto' theme
-        const resolvedTheme = theme === 'auto' ? this.getSystemTheme() : theme;
+        return this.applyResolvedTheme(resolvedTheme);
+    }
 
-        // Disable transitions temporarily if configured (for non-animated changes)
-        if (this.disableTransitionOnChange && !this._isTransitioning) {
-            this.disableTransitions();
-        }
+    static applyResolvedTheme(theme) {
+        this.resolvedTheme = theme;
 
-        // Apply to document
-        document.documentElement.setAttribute(this.attributeName, resolvedTheme);
-        document.documentElement.setAttribute(`${this.attributeName}-resolved`, resolvedTheme);
-
-        // Store the selected theme (not resolved)
-        if (persist) {
-            this.persistTheme(theme);
-        }
-
-        // Update color scheme
         if (this.enableColorScheme) {
-            this.updateColorScheme(resolvedTheme);
+            this.updateColorScheme(theme);
         }
 
-        // Apply custom CSS properties
-        this.applyThemeVariables(resolvedTheme);
-
-        // Re-enable transitions
-        if (this.disableTransitionOnChange && !this._isTransitioning) {
-            requestAnimationFrame(() => this.enableTransitions());
-        }
-
-        // Notify observers
+        this.applyThemeVariables(theme);
         this.notifyObservers();
+        return true;
     }
 
     static persistTheme(theme) {
         try {
-            if (theme === this.getSystemTheme() && this.enableSystem) {
-                localStorage.removeItem(this.storageKey);
-            } else {
-                localStorage.setItem(this.storageKey, theme);
-            }
+            localStorage.setItem(this.storageKey, theme);
         } catch (error) {
             console.warn('Theme persistence failed:', error);
         }
     }
 
-    static disableTransitions() {
-        const css = document.createElement('style');
-        css.appendChild(document.createTextNode(
-            `*,*::before,*::after{-webkit-transition:none!important;-moz-transition:none!important;-o-transition:none!important;-ms-transition:none!important;transition:none!important}`
-        ));
-        if (this.nonce) css.nonce = this.nonce;
-        document.head.appendChild(css);
-
-        this._transitionDisableStyle = css;
-    }
-
-    static enableTransitions() {
-        if (this._transitionDisableStyle) {
-            document.head.removeChild(this._transitionDisableStyle);
-            this._transitionDisableStyle = null;
-        }
-    }
-
     static updateColorScheme(theme = null) {
         const resolvedTheme = theme || this.getResolvedTheme();
-        let metaTag = document.querySelector('meta[name="color-scheme"]');
-
-        if (!metaTag) {
-            metaTag = document.createElement('meta');
-            metaTag.name = 'color-scheme';
-            document.head.appendChild(metaTag);
-        }
-
-        metaTag.content = resolvedTheme === 'dark' ? 'dark light' : 'light dark';
+        globalThis.BlazorThemesThemeResolver.applyColorScheme(
+            document.documentElement,
+            resolvedTheme);
     }
 
     static applyThemeVariables(theme) {
-        // Remove existing theme classes
-        document.documentElement.className = document.documentElement.className
-            .replace(/theme-\w+/g, '');
-
-        // Add theme class
-        document.documentElement.classList.add(`theme-${theme}`);
-
-        // Set CSS custom properties
-        document.documentElement.style.setProperty('--theme-name', theme);
+        globalThis.BlazorThemesThemeResolver.applyRootTheme(
+            document.documentElement,
+            theme,
+            this.attributeName,
+            this.customThemeVariables.get(theme));
     }
 
     static getTheme() {
-        return this.getStoredTheme() || 'auto';
+        return this.selectedTheme;
     }
 
     static getResolvedTheme() {
-        return document.documentElement.getAttribute(`${this.attributeName}-resolved`) || 'light';
+        return this.resolvedTheme;
     }
 
-    static setTheme(theme, transitionOptions = {}) {
-        this.debouncedThemeUpdate(() => {
-            this.applyThemeWithTransition(theme, true, transitionOptions);
-        });
+    static setTheme(theme) {
+        if (!this.themes.includes(theme)) return Promise.resolve(null);
+        return Promise.resolve(this.applyTheme(theme, true) ? this.getThemeState() : null);
     }
 
     static addCustomTheme(themeName, themeConfig = {}) {
-        if (!this.themes.includes(themeName)) {
+        if (this.themes.includes(themeName) && !this.customThemes.has(themeName)) {
+            return false;
+        }
+
+        const isNewTheme = !this.customThemes.has(themeName);
+        if (isNewTheme) {
             this.themes.push(themeName);
             this.customThemes.add(themeName);
-
-            // Apply theme configuration if provided
-            if (Object.keys(themeConfig).length > 0) {
-                this.applyCustomThemeConfig(themeName, themeConfig);
-            }
-
-            return true;
         }
-        return false;
+
+        this.applyCustomThemeConfig(themeName, themeConfig);
+
+        if (isNewTheme && !this.forcedTheme && this.getStoredTheme() === themeName) {
+            return this.applyTheme(themeName, false);
+        }
+
+        if (!isNewTheme &&
+            (this.selectedTheme === themeName || this.resolvedTheme === themeName)) {
+            return this.applyTheme(this.selectedTheme, false);
+        }
+
+        this.notifyObservers();
+        return true;
     }
 
     static removeCustomTheme(themeName) {
         if (this.customThemes.has(themeName)) {
+            const wasActive = this.selectedTheme === themeName || this.resolvedTheme === themeName;
             this.themes = this.themes.filter(t => t !== themeName);
             this.customThemes.delete(themeName);
+            this.customThemeVariables.delete(themeName);
+            this.customThemeStyles.get(themeName)?.remove();
+            this.customThemeStyles.delete(themeName);
 
             // Switch to default theme if current theme is being removed
-            if (this.getTheme() === themeName) {
-                this.setTheme('light');
+            if (wasActive) {
+                const fallbackTheme = this.themes.find(theme => theme !== 'auto') || this.themes[0];
+                if (fallbackTheme) {
+                    this.setTheme(fallbackTheme);
+                } else {
+                    this.selectedTheme = 'auto';
+                    this.persistTheme('auto');
+                    this.applyResolvedTheme('light');
+                }
+            } else {
+                this.notifyObservers();
             }
 
             return true;
@@ -556,12 +382,14 @@ class ThemeManager {
     }
 
     static applyCustomThemeConfig(themeName, config) {
-        // Create CSS variables for custom theme
+        this.customThemeStyles.get(themeName)?.remove();
+
         const style = document.createElement('style');
         let css = `[${this.attributeName}="${themeName}"] {\n`;
 
         Object.entries(config).forEach(([key, value]) => {
-            css += `  --${key}: ${value};\n`;
+            const propertyName = key.startsWith('--') ? key : `--${key}`;
+            css += `  ${propertyName}: ${value};\n`;
         });
 
         css += '}\n';
@@ -569,31 +397,56 @@ class ThemeManager {
 
         if (this.nonce) style.nonce = this.nonce;
         document.head.appendChild(style);
+        this.customThemeStyles.set(themeName, style);
+
+        const tokenValues = {};
+        for (const [key, value] of Object.entries(config)) {
+            const tokenName = key.replace(/^(?:--)?bt-color-/, '');
+            if (tokenName !== key &&
+                globalThis.BlazorThemesThemeResolver.getTokenNames().includes(tokenName)) {
+                tokenValues[tokenName] = value;
+            }
+        }
+        this.customThemeVariables.set(themeName, tokenValues);
     }
 
     static setSchedule(config) {
-        this.scheduleConfig = { ...this.scheduleConfig, ...config };
+        const lightStart = this.parseTime(config?.lightStart);
+        const darkStart = this.parseTime(config?.darkStart);
+        this.scheduleConfig = {
+            ...this.scheduleConfig,
+            ...(lightStart === null ? {} : { lightStart: config.lightStart }),
+            ...(darkStart === null ? {} : { darkStart: config.darkStart }),
+            ...(typeof config?.timezone === 'string' ? { timezone: config.timezone } : {})
+        };
         if (this.enableScheduling) {
             this.updateScheduledTheme();
         }
+        this.notifyObservers();
     }
 
     static enableThemeScheduling(enable = true) {
-        this.enableScheduling = enable;
+        const wasEnabled = this.enableScheduling;
+        this.enableScheduling = Boolean(enable);
 
-        if (enable) {
+        if (this.enableScheduling) {
             this.setupThemeScheduling();
-        } else if (this._schedulingTimer) {
-            clearInterval(this._schedulingTimer);
-            this._schedulingTimer = null;
-        }
-    }
+        } else {
+            if (this._schedulingTimer) {
+                clearInterval(this._schedulingTimer);
+                this._schedulingTimer = null;
+            }
+            if (this._visibilityChangeHandler) {
+                document.removeEventListener('visibilitychange', this._visibilityChangeHandler);
+                this._visibilityChangeHandler = null;
+            }
 
-    static setTransitionType(type, duration = null) {
-        this.transitionType = type;
-        if (duration !== null) {
-            this.transitionDuration = duration;
+            if (wasEnabled) {
+                this.applyTheme(this.selectedTheme, false);
+            }
         }
+
+        this.notifyObservers();
     }
 
     static subscribe(callback) {
@@ -607,16 +460,10 @@ class ThemeManager {
     }
 
     static notifyObservers() {
-        const currentState = {
-            theme: this.getTheme(),
-            resolvedTheme: this.getResolvedTheme(),
-            systemTheme: this.getSystemTheme(),
-            themes: [...this.themes],
-            forcedTheme: this.forcedTheme,
-            isTransitioning: this._isTransitioning,
-            schedulingEnabled: this.enableScheduling,
-            scheduleConfig: { ...this.scheduleConfig }
-        };
+        const currentState = this.buildState();
+        const stateSignature = JSON.stringify(currentState);
+        if (stateSignature === this._lastNotifiedState) return;
+        this._lastNotifiedState = stateSignature;
 
         this.observers.forEach(callback => {
             try {
@@ -625,6 +472,20 @@ class ThemeManager {
                 console.error('Theme observer error:', error);
             }
         });
+    }
+
+    static buildState() {
+        return {
+            theme: this.getTheme(),
+            resolvedTheme: this.getResolvedTheme(),
+            systemTheme: this.getSystemTheme(),
+            themes: [...this.themes],
+            forcedTheme: this.forcedTheme,
+            enableSystem: this.enableSystem,
+            customThemes: [...this.customThemes],
+            schedulingEnabled: this.enableScheduling,
+            scheduleConfig: { ...this.scheduleConfig }
+        };
     }
 
     static notifySystemThemeChange(systemTheme) {
@@ -638,12 +499,10 @@ class ThemeManager {
     }
 
     static forceTheme(theme) {
+        if (theme !== null && !this.themes.includes(theme)) return false;
+
         this.forcedTheme = theme;
-        if (theme) {
-            this.applyThemeWithTransition(theme, false);
-        } else {
-            this.applyThemeWithTransition(this.getPreferredTheme());
-        }
+        return this.applyTheme(this.selectedTheme, false);
     }
 
     static clearForcedTheme() {
@@ -651,27 +510,16 @@ class ThemeManager {
     }
 
     static getThemeState() {
-        return {
-            theme: this.getTheme(),
-            resolvedTheme: this.getResolvedTheme(),
-            systemTheme: this.getSystemTheme(),
-            themes: [...this.themes],
-            forcedTheme: this.forcedTheme,
-            enableSystem: this.enableSystem,
-            customThemes: [...this.customThemes],
-            isTransitioning: this._isTransitioning,
-            schedulingEnabled: this.enableScheduling,
-            scheduleConfig: { ...this.scheduleConfig },
-            transitionType: this.transitionType,
-            transitionDuration: this.transitionDuration
-        };
+        return this.buildState();
     }
 
     static destroy() {
         // Clear timers
-        if (this._debounceTimer) {
-            clearTimeout(this._debounceTimer);
-            this._debounceTimer = null;
+        for (const timerProperty of ['_systemDebounceTimer', '_storageDebounceTimer']) {
+            if (this[timerProperty]) {
+                clearTimeout(this[timerProperty]);
+                this[timerProperty] = null;
+            }
         }
 
         if (this._schedulingTimer) {
@@ -680,30 +528,27 @@ class ThemeManager {
         }
 
         // Clean up event listeners
+        if (this._storageHandler) {
+            window.removeEventListener('storage', this._storageHandler);
+            this._storageHandler = null;
+        }
+        if (this._visibilityChangeHandler) {
+            document.removeEventListener('visibilitychange', this._visibilityChangeHandler);
+            this._visibilityChangeHandler = null;
+        }
         if (this._systemThemeHandler && this._systemMediaQuery) {
             this._systemMediaQuery.removeEventListener('change', this._systemThemeHandler);
+            this._systemThemeHandler = null;
+            this._systemMediaQuery = null;
         }
+
+        this.customThemeStyles.forEach(style => style.remove());
+        this.customThemeStyles.clear();
 
         // Clear observers
         this.observers.clear();
         this.colorSchemeChangeListeners.clear();
 
-        // Remove transition elements
-        if (this._transitionElement) {
-            this._transitionElement.remove();
-            this._transitionElement = null;
-        }
-
-        // Remove transition disable style if exists
-        if (this._transitionDisableStyle) {
-            this.enableTransitions();
-        }
-
-        // Remove transition styles
-        const transitionStyles = document.getElementById('theme-transition-styles');
-        if (transitionStyles) {
-            transitionStyles.remove();
-        }
     }
 }
 
@@ -713,9 +558,8 @@ export function init(options) {
     return ThemeManager.getThemeState();
 }
 
-export function setTheme(theme, transitionOptions) {
-    ThemeManager.setTheme(theme, transitionOptions);
-    return ThemeManager.getThemeState();
+export function setTheme(theme) {
+    return ThemeManager.setTheme(theme);
 }
 
 export function getTheme() {
@@ -747,7 +591,7 @@ export function removeCustomTheme(name) {
 }
 
 export function forceTheme(theme) {
-    ThemeManager.forceTheme(theme);
+    if (!ThemeManager.forceTheme(theme)) return null;
     return ThemeManager.getThemeState();
 }
 
@@ -766,14 +610,9 @@ export function enableScheduling(enable) {
     return ThemeManager.getThemeState();
 }
 
-export function setTransitionType(type, duration) {
-    ThemeManager.setTransitionType(type, duration);
-    return ThemeManager.getThemeState();
-}
-
 export function subscribe(dotNetHelper, methodName = 'OnThemeChanged') {
     const unsubscribe = ThemeManager.subscribe((state) => {
-        dotNetHelper.invokeMethodAsync(methodName, state);
+        dotNetHelper.invokeMethodAsync(methodName, state).catch(() => unsubscribe());
     });
 
     return {
@@ -783,7 +622,7 @@ export function subscribe(dotNetHelper, methodName = 'OnThemeChanged') {
 
 export function subscribeToSystemTheme(dotNetHelper, methodName = 'OnSystemThemeChanged') {
     const unsubscribe = ThemeManager.subscribeToSystemTheme((systemTheme) => {
-        dotNetHelper.invokeMethodAsync(methodName, systemTheme);
+        dotNetHelper.invokeMethodAsync(methodName, systemTheme).catch(() => unsubscribe());
     });
 
     return {
