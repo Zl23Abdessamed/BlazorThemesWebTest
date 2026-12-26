@@ -1,3 +1,4 @@
+@layer site {
 .theme-showcase {
     min-height: 100vh;
     background: var(--bg-primary);
@@ -134,7 +135,7 @@
     animation: fadeInUp 1s ease-out 0.7s both;
 }
 
-.btn {
+.site-btn {
     position: relative;
     padding: 1rem 2rem;
     border: none;
@@ -153,7 +154,7 @@
     user-select: none;
 }
 
-    .btn::before {
+    .site-btn::before {
         content: '';
         position: absolute;
         top: 0;
@@ -164,63 +165,63 @@
         transition: left 0.5s ease;
     }
 
-    .btn:hover::before {
+    .site-btn:hover::before {
         left: 100%;
     }
 
-.btn-primary {
+.site-btn-primary {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
     color: white;
     box-shadow: var(--shadow-lg);
 }
 
-    .btn-primary:hover {
+    .site-btn-primary:hover {
         transform: translateY(-2px);
         box-shadow: var(--shadow-xl);
     }
 
-.btn-light {
+.site-btn-light {
     background: rgba(255, 255, 255, 0.9);
     color: black;
     border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-    .btn-light:hover {
+    .site-btn-light:hover {
         background: rgba(255, 255, 255, 1);
         transform: translateY(-2px);
         box-shadow: var(--shadow-lg);
     }
 
-.btn-dark {
+.site-btn-dark {
     background: rgba(15, 23, 42, 0.9);
     color: white;
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-    .btn-dark:hover {
+    .site-btn-dark:hover {
         background: rgba(15, 23, 42, 1);
         transform: translateY(-2px);
         box-shadow: var(--shadow-lg);
     }
 
-.btn-gradient {
+.site-btn-gradient {
     background: var(--gradient-secondary);
     color: white;
     border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-    .btn-gradient:hover {
+    .site-btn-gradient:hover {
         transform: translateY(-2px) scale(1.05);
         box-shadow: var(--shadow-xl);
     }
 
-.btn-outline {
+.site-btn-outline {
     background: rgba(255, 255, 255, 0.1);
     color: white;
     border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
-    .btn-outline:hover {
+    .site-btn-outline:hover {
         background: rgba(255, 255, 255, 0.2);
         border-color: rgba(255, 255, 255, 0.5);
         transform: translateY(-2px);
@@ -729,7 +730,7 @@
         align-items: center;
     }
 
-    .btn {
+    .site-btn {
         width: 100%;
         max-width: 250px;
     }
@@ -821,4 +822,5 @@
     background: var(--accent-primary-alpha);
     color: var(--text-accent);
     border: 1px solid var(--border-muted);
+}
 }

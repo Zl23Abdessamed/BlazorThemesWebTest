@@ -15,20 +15,23 @@
         </header>
 
         <nav class="docs-nav" aria-label="Documentation sections">
-            <a href="#getting-started">Getting Started</a>
-            <a href="#switching-themes">Switching Themes</a>
-            <a href="#render-modes">Render Modes</a>
-            <a href="#reading-state">Reading State</a>
-            <a href="#configuration">Configuration</a>
-            <a href="#styling">Styling</a>
-            <a href="#anti-flash">Anti-flash</a>
-            <a href="#custom-themes">Custom Themes</a>
-            <a href="#forced-themes">Forced Themes</a>
-            <a href="#scheduling">Scheduling</a>
-            <a href="#tailwind">Tailwind</a>
-            <a href="#api-reference">API Reference</a>
-            <a href="#migration">Migration</a>
-            <a href="#best-practices">Best Practices</a>
+            <a href="docs#getting-started">Getting Started</a>
+            <a href="docs#switching-themes">Switching Themes</a>
+            <a href="docs#render-modes">Render Modes</a>
+            <a href="docs#reading-state">Reading State</a>
+            <a href="docs#configuration">Configuration</a>
+            <a href="docs#styling">Styling</a>
+            <a href="docs#anti-flash">Anti-flash</a>
+            <a href="docs#custom-themes">Custom Themes</a>
+            <a href="docs#forced-themes">Forced Themes</a>
+            <a href="docs#scheduling">Scheduling</a>
+            <a href="docs#tailwind">Tailwind</a>
+            <a href="docs#persistence">Persistence</a>
+            <a href="docs#appsettings">appsettings</a>
+            <a href="docs#troubleshooting">Troubleshooting</a>
+            <a href="docs#api-reference">API Reference</a>
+            <a href="docs#migration">Migration</a>
+            <a href="docs#best-practices">Best Practices</a>
         </nav>
 
     <!-- Getting Started -->
@@ -397,6 +400,7 @@ TimeSpan? remaining = Themes.GetTimeUntilNextScheduledChange();</code></pre>
 
         <div class="docs-card">
             <div class="docs-card-body">
+                <p><a href="integrations">See the live Tailwind, daisyUI, FlyonUI and Basecoat examples.</a></p>
                 <p>The adapter is optional and only supports Tailwind v4 (v3 is not supported). BlazorThemes does not install Tailwind or Node.js for you.</p>
                 <ol>
                     <li>Run <code>dotnet build</code> once — the package copies the adapter to <code>obj/BlazorThemes/Tailwind/BlazorThemes.Tailwind.css</code>. Don't extract or copy anything yourself.</li>
@@ -415,6 +419,45 @@ TimeSpan? remaining = Themes.GetTimeUntilNextScheduledChange();</code></pre>
   [data-theme="midnight"] &amp;,
   [data-theme="midnight"] &amp; *
 );</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="docs-section mb-5" id="persistence">
+        <h2 class="mb-3 border-bottom pb-2">Persistence and tab sync</h2>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p><code>SetThemeAsync</code> saves the choice in <code>localStorage</code>, and other open tabs update automatically. Forced themes, schedule changes and themes registered at runtime are not saved.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="docs-section mb-5" id="appsettings">
+        <h2 class="mb-3 border-bottom pb-2">Options from appsettings.json</h2>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>In a WebAssembly app, the file goes in <code>wwwroot</code>.</p>
+                <pre><code>builder.Services.AddBlazorThemes(builder.Configuration);</code></pre>
+                <pre><code>{
+  "ThemeOptions": {
+    "Themes": [ "light", "dark", "auto" ],
+    "StorageKey": "my-app-theme"
+  }
+}</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="docs-section mb-5" id="troubleshooting">
+        <h2 class="mb-3 border-bottom pb-2">Troubleshooting</h2>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <ul>
+                    <li><strong>Buttons do nothing:</strong> there is no interactive render mode, or the provider is in a static component.</li>
+                    <li><strong>Flash of the wrong theme:</strong> load the resolver script before your stylesheets and match its attributes to your options.</li>
+                    <li><strong>Tailwind can't find the adapter:</strong> run <code>dotnet build</code> first and check the <code>@@import</code> path.</li>
+                    <li><strong>Custom theme lost after reload:</strong> add its name to <code>CustomThemes</code>.</li>
+                </ul>
             </div>
         </div>
     </section>

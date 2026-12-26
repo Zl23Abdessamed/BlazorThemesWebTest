@@ -1,0 +1,93 @@
+@page "/integrations"
+@using BlazorThemesWebTest.Components.Integrations
+
+<PageTitle>BlazorThemes - Integrations</PageTitle>
+
+<div class="mx-auto max-w-5xl px-6 pt-32 pb-20 text-foreground">
+  <header class="text-center">
+    <h1
+      class="bg-linear-to-r from-primary via-secondary to-accent bg-clip-text pb-2 text-5xl font-extrabold tracking-tight text-transparent focus:outline-none sm:text-7xl">
+      One theme, every component</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-muted">BlazorThemes works with Tailwind CSS v4 and daisyUI. Pick a
+        window and the whole site changes.</p>
+        <nav class="mt-6 mb-10 flex flex-wrap justify-center gap-3 text-sm font-semibold" aria-label="On this page">
+          <a class="rounded-full border border-border px-4 py-2 hover:border-primary" href="integrations#tailwind">Tailwind
+            CSS</a>
+            <a class="rounded-full border border-border px-4 py-2 hover:border-primary"
+               href="integrations#daisyui">daisyUI</a>
+            <a class="rounded-full border border-border px-4 py-2 hover:border-primary" href="integrations#setup">Setup</a>
+          </nav>
+          <ThemeGallery />
+        </header>
+
+        <section id="tailwind" class="mt-20 scroll-mt-24">
+          <h2 class="mb-4 text-2xl font-bold">Tailwind CSS</h2>
+          <TailwindThemeDemo />
+          <h3 class="mt-10 mb-4 text-xl font-bold">Built with utilities only</h3>
+          <TailwindUiKit />
+          <details class="mt-3">
+            <summary class="cursor-pointer text-sm font-semibold text-primary">Show the code</summary>
+            <pre
+            class="mt-2 overflow-x-auto rounded-lg border border-border bg-surface p-4 text-sm"><code>@TailwindSample</code></pre>
+          </details>
+        </section>
+
+        <section id="daisyui" class="mt-20 scroll-mt-24">
+          <h2 class="text-3xl font-extrabold">Bring any Tailwind framework: daisyUI, Basecoat UI, FlyonUI…</h2>
+          <p class="mt-2 mb-6 text-muted">Map the framework’s color variables to the <code>--bt-color-*</code> tokens and its
+            components follow your themes. The live examples below use daisyUI.</p>
+            <DaisyThemeSettings />
+            <div class="mt-4">
+              <DaisyShowcase />
+            </div>
+            <details class="mt-3">
+              <summary class="cursor-pointer text-sm font-semibold text-primary">Show the code</summary>
+              <pre
+              class="mt-2 overflow-x-auto rounded-lg border border-border bg-surface p-4 text-sm"><code>@DaisySample</code></pre>
+            </details>
+          </section>
+
+          <section id="setup" class="mt-20 scroll-mt-24">
+            <h2 class="text-2xl font-bold">Set up Tailwind</h2>
+            <p class="mt-1 mb-4 text-muted">Run <code>dotnet build</code> once so the package copies its adapter into
+              <code>obj</code>, then install Tailwind and create your stylesheet.</p>
+              <pre class="overflow-x-auto rounded-lg border border-border bg-surface p-4 text-sm"><code>@SetupSample</code></pre>
+              <p class="mt-4 text-muted">The <a class="text-primary underline"
+                                                href="https://github.com/Zl23Abdessamed/BlazorThemes/blob/main/BlazorThemes/Tailwind/README.md">Tailwind
+                integration guide</a> has the details.</p>
+              </section>
+            </div>
+
+@code {
+  private const string TailwindSample =
+""""
+@inject BlazorThemesService Themes
+
+<button class="bg-primary text-background rounded-lg px-4 py-2"
+        @onclick="Themes.ToggleThemeAsync">
+    Toggle light / dark
+</button>
+
+<p class="text-muted dark:text-foreground theme-sepia:text-amber-700">
+    Follows the applied theme
+</p>
+"""";
+
+  private const string DaisySample =
+""""
+<input type="checkbox" class="toggle toggle-primary"
+       checked="@Themes.IsDarkTheme"
+       @onchange='e => Themes.SetThemeAsync(e.Value is true ? "dark" : "light")' />
+"""";
+
+  private const string SetupSample =
+""""
+npm install -D tailwindcss @tailwindcss/cli
+
+/* Styles/tailwind.css */
+@import "tailwindcss";
+@import "../obj/BlazorThemes/Tailwind/BlazorThemes.Tailwind.css";
+@source "../Components";
+@custom-variant theme-sepia (&:where([data-theme="sepia"], [data-theme="sepia"] *));
+"""";
+}

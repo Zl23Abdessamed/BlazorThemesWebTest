@@ -22,6 +22,10 @@
                     Examples
                 </a>
 
+                <a href="integrations" class="nav-link @(IsActive("/integrations") ? "active" : "")"None>
+                    Integrations
+                </a>
+
                 <a href="docs" class="nav-link @(IsActive("/docs") ? "active" : "")">
                     Docs
                 </a>
@@ -52,6 +56,10 @@
 
             <a href="examples" class="mobile-nav-link @(IsActive("/examples") ? "active" : "")" @onclick="CloseMobileMenu">
                 Examples
+            </a>
+
+            <a href="integrations" class="mobile-nav-link @(IsActive("/integrations") ? "active" : "")" @onclick="CloseMobileMenu">
+                Integrations
             </a>
 
             <a href="docs" class="mobile-nav-link @(IsActive("/docs") ? "active" : "")" @onclick="CloseMobileMenu">

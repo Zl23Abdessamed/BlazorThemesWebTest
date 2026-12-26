@@ -1,0 +1,86 @@
+@namespace BlazorThemesWebTest.Components.Integrations
+
+<div class="grid gap-4 md:grid-cols-2">
+  <div class="card card-border bg-base-200"><div class="card-body">
+    <h3 class="card-title">Buttons and badges</h3>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary">Primary</button>
+      <button class="btn btn-secondary">Secondary</button>
+      <button class="btn btn-accent btn-outline">Outline</button>
+      <button class="btn btn-ghost">Ghost</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="badge badge-primary">New</span>
+      <span class="badge badge-secondary badge-soft">Beta</span>
+      <span class="badge badge-accent badge-outline">v2.0.0</span>
+      <span class="loading loading-dots text-primary"></span>
+      <span><kbd class="kbd kbd-sm">Ctrl</kbd> <kbd class="kbd kbd-sm">K</kbd></span>
+    </div>
+    <div class="tooltip w-fit" data-tip="Colors follow the theme"><button class="btn btn-sm">Hover me</button></div>
+  </div></div>
+
+  <div class="card card-border bg-base-200"><div class="card-body">
+    <h3 class="card-title">Live controls</h3>
+    <input type="range" min="0" max="100" class="range range-primary w-full" aria-label="Progress" @bind="level" @bind:event="oninput" />
+    <progress class="progress progress-secondary" value="@level" max="100"></progress>
+    <div class="flex items-center justify-between">
+      <div class="radial-progress text-accent" style="--value:@level" role="progressbar" aria-valuenow="@level">@level%</div>
+      <div class="rating" aria-label="Rating">
+        @for (var i = 1; i <= 5; i++)
+        {
+          <input type="radio" name="stars" class="mask mask-star-2 bg-primary" aria-label="@($"{i} stars")" checked="@(i == 4)" />
+        }
+      </div>
+    </div>
+    <button class="btn btn-primary" @onclick="() => open = true">Open dialog</button>
+  </div></div>
+
+  <div class="card card-border bg-base-200"><div class="card-body">
+    <h3 class="card-title">Tabs</h3>
+    <div class="tabs tabs-lift">
+      <input type="radio" name="demo-tabs" class="tab" aria-label="Overview" checked />
+      <div class="tab-content border-base-300 bg-base-100 p-4">Switch themes and this panel follows.</div>
+      <input type="radio" name="demo-tabs" class="tab" aria-label="Tokens" />
+      <div class="tab-content border-base-300 bg-base-100 p-4">base-100 maps to --bt-color-background.</div>
+    </div>
+    <ul class="steps">
+      <li class="step step-primary">Install</li>
+      <li class="step step-primary">Map</li>
+      <li class="step">Ship</li>
+    </ul>
+  </div></div>
+
+  <div class="card card-border bg-base-200"><div class="card-body">
+    <h3 class="card-title">Conversation</h3>
+    <div class="chat chat-start"><div class="chat-bubble">Does sepia work with daisyUI?</div></div>
+    <div class="chat chat-end"><div class="chat-bubble chat-bubble-primary">Yes, it reads the same tokens.</div></div>
+    <div class="alert alert-soft alert-success" role="status">Theme saved in this browser.</div>
+  </div></div>
+
+  <div class="join join-vertical md:col-span-2">
+    <details class="collapse collapse-arrow join-item border border-base-300" name="faq" open>
+      <summary class="collapse-title font-semibold">Do I need dark: classes?</summary>
+      <div class="collapse-content">No. Token colors already change with the theme.</div>
+    </details>
+    <details class="collapse collapse-arrow join-item border border-base-300" name="faq">
+      <summary class="collapse-title font-semibold">Is my choice remembered?</summary>
+      <div class="collapse-content">Yes, in localStorage, and it syncs across open tabs.</div>
+    </details>
+  </div>
+</div>
+
+@if (open)
+{
+  <div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="dlg">
+    <div class="modal-box">
+      <h3 id="dlg" class="text-lg font-bold">Themed dialog</h3>
+      <p class="py-3">Even overlays pick up the current theme.</p>
+      <div class="modal-action"><button class="btn btn-primary" @onclick="() => open = false">Close</button></div>
+    </div>
+  </div>
+}
+
+@code {
+  private int level = 64;
+  private bool open;
+}

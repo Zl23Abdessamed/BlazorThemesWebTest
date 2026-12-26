@@ -1,0 +1,32 @@
+@import "tailwindcss" source(none);
+@import "../obj/BlazorThemes/Tailwind/BlazorThemes.Tailwind.css";
+@plugin "daisyui" {
+  themes: light --default;
+  /* The site has its own classes with these names */
+  exclude: navbar, footer, hero, stat;
+}
+
+@source "../**/*.razor";
+/* The navbar has its own .container rule */
+@source not inline("container");
+
+/* Variants for the custom themes, e.g. theme-sepia:text-red-800 */
+@custom-variant theme-sepia (&:where([data-theme="sepia"], [data-theme="sepia"] *));
+@custom-variant theme-midnight (&:where([data-theme="midnight"], [data-theme="midnight"] *));
+@custom-variant theme-neon (&:where([data-theme="neon"], [data-theme="neon"] *));
+
+/* daisyUI component colors follow the BlazorThemes tokens */
+html[data-theme] {
+  --color-base-100: var(--bt-color-background);
+  --color-base-200: var(--bt-color-surface);
+  --color-base-300: var(--bt-color-border);
+  --color-base-content: var(--bt-color-foreground);
+  --color-primary: var(--bt-color-primary);
+  --color-primary-content: var(--bt-color-background);
+  --color-secondary: var(--bt-color-secondary);
+  --color-secondary-content: var(--bt-color-background);
+  --color-accent: var(--bt-color-accent);
+  --color-accent-content: var(--bt-color-background);
+  --color-neutral: var(--bt-color-foreground);
+  --color-neutral-content: var(--bt-color-background);
+}

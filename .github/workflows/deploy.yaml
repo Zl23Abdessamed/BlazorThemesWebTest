@@ -21,11 +21,31 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: BlazorThemesWebTest/package-lock.json
+
+      - name: Install Tailwind and daisyUI
+        run: npm ci
+        working-directory: BlazorThemesWebTest
+
       - name: Restore dependencies
         run: dotnet restore BlazorThemesWebTest.sln
 
+      # Copies the BlazorThemes adapter into obj/, then the BuildTailwind target
+      # writes wwwroot/css/tailwind.css. Publish runs afterwards so that it sees
+      # the file from the start, even on a fresh checkout.
+      - name: Build (compiles Tailwind)
+        run: dotnet build BlazorThemesWebTest/BlazorThemesWebTest.csproj -c Release --no-restore --nologo
+
       - name: Publish
         run: dotnet publish BlazorThemesWebTest/BlazorThemesWebTest.csproj -c Release -o release --no-restore --nologo
+
+      - name: Check the stylesheet was published
+        run: test -s release/wwwroot/css/tailwind.css
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3

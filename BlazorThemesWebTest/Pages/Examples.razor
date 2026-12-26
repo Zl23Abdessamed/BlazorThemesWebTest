@@ -12,320 +12,146 @@
 
 <PageTitle>BlazorThemes - Examples</PageTitle>
 
-<div class="page-container">
-    <!-- Hero Header Section -->
-    <div class="header-section">
-        <div class="hgroup">
-            <div class="h1">Examples</div>
-            <div class="subtitle">Complete theme management system with real-time controls (BlazorThemes 2.0.0, .NET 10)</div>
+<div class="ex-page">
+    <header class="ex-hero">
+        <div>
+            <h1>Examples</h1>
+            <p>Try every BlazorThemes 2.0.0 feature and watch the whole site respond.</p>
         </div>
-
         @if (providerInitialized)
         {
-            <div class="details-panel" open>
-                <div class="summary"><strong>Current Theme Status</strong></div>
-                <div class="status-grid">
-                    <div class="status-label">Active Theme:</div>
-                    <div class="highlight">@ThemesService.State.ResolvedTheme</div>
-                    <div class="status-label">System Preference:</div>
-                    <div class="system-code">@ThemesService.State.SystemTheme</div>
-                    <div class="status-label">User Selection:</div>
-                    <div class="user-code">@ThemesService.State.Theme</div>
-                </div>
-            </div>
+            <dl class="ex-status" aria-label="Current theme status">
+                <div><dt>Active</dt><dd>@ThemesService.State.ResolvedTheme</dd></div>
+                <div><dt>Selected</dt><dd>@ThemesService.State.Theme</dd></div>
+                <div><dt>System</dt><dd>@ThemesService.State.SystemTheme</dd></div>
+            </dl>
         }
         else
         {
-            <div class="initializing">Initializing theme system...</div>
+            <p role="status">Loading theme status...</p>
         }
-    </div>
+    </header>
 
-    <!-- Main Control Panels -->
-    <div class="control-section">
-        <div class="section-title">
-            <FluentIcon Value="@(new Icons.Regular.Size24.SettingsCogMultiple())" Class="examples-icon" aria-hidden="true" />
-            Theme Controls
-        </div>
-
-        <!-- Primary Theme Selection -->
-        <div class="control-panel">
-            <div class="panel-header">
-                <div class="panel-title">
-                    <FluentIcon Value="@(new Icons.Regular.Size24.WeatherSunny())" Class="examples-icon" aria-hidden="true" />
-                    Primary Themes
+    <div class="ex-grid">
+        <section class="ex-card ex-wide">
+            <div class="ex-card-head">
+                <div>
+                    <h2>Pick a theme</h2>
+                    <p>Sepia and midnight are custom themes defined in CSS.</p>
                 </div>
+                <button type="button" class="ex-btn" @onclick="ToggleTheme">Toggle light / dark</button>
             </div>
-            <div class="field-group">
-                <div class="legend">Choose your preferred theme</div>
-                <div class="button-group">
-                    <button type="button" @onclick='() => SetTheme("light")' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.WeatherSunny())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Light Mode</span>
-                        <span class="button-description">Clean and bright interface</span>
-                    </button>
-                    <button type="button" @onclick='() => SetTheme("dark")' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.WeatherMoon())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Dark Mode</span>
-                        <span class="button-description">Easy on the eyes</span>
-                    </button>
-                    <button type="button" @onclick='() => SetTheme("sepia")' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.BookOpen())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Sepia (Custom)</span>
-                        <span class="button-description">Warm paper-like colors</span>
-                    </button>
-                    <button type="button" @onclick='() => SetTheme("midnight")' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.WeatherMoon())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Midnight (Custom)</span>
-                        <span class="button-description">Deep indigo night</span>
-                    </button>
-                    <button type="button" @onclick='() => SetTheme("auto")' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSync())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Auto Mode</span>
-                        <span class="button-description">Follows system preference</span>
-                    </button>
-                    <button type="button" @onclick="ToggleTheme" class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSyncCircle())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Quick Toggle</span>
-                        <span class="button-description">Switch between light/dark</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Debounced Operations -->
-        <div class="control-panel">
-            <div class="panel-header">
-                <div class="panel-title">
-                    <FluentIcon Value="@(new Icons.Regular.Size24.ClockAlarm())" Class="examples-icon" aria-hidden="true" />
-                    Debounced Operations
-                </div>
-                <div class="panel-subtitle">2.0.0 ships debounced helpers for rapid-fire UI (sliders, spin buttons...)</div>
-            </div>
-            <div class="field-group">
-                <div class="legend">Each click queues a theme change, coalesced within @ThemesService.Options?.DebounceDelay ms</div>
-                <div class="button-group">
-                    <button type="button" @onclick='() => ThemesService.DebouncedSetTheme("dark", null)' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.WeatherMoon())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Debounced Set Dark</span>
-                        <span class="button-description">Click fast, only the last call wins</span>
-                    </button>
-                    <button type="button" @onclick='() => ThemesService.DebouncedSetTheme("light", null)' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.WeatherSunny())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Debounced Set Light</span>
-                        <span class="button-description">Same, but for the light theme</span>
-                    </button>
-                    <button type="button" @onclick='() => ThemesService.DebouncedToggleTheme(null)' class="theme-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSyncCircle())" Class="examples-icon" Width="40px" aria-hidden="true" />
-                        <span class="button-title">Debounced Toggle</span>
-                        <span class="button-description">Great for range/slider inputs</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Custom Themes Section -->
-    <div class="custom-section">
-        <div class="section-title">
-            <FluentIcon Value="@(new Icons.Regular.Size24.PaintBrush())" Class="examples-icon" aria-hidden="true" />
-            Custom Themes
-        </div>
-        <div class="control-panel">
-            <div class="panel-header">
-                <div class="panel-title">CSS-defined + Runtime-registered Themes</div>
-                <div class="panel-subtitle">sepia and midnight are declared in CSS and in ThemeOptions.CustomThemes; neon is registered from code at runtime</div>
-            </div>
-
-            <div class="field-group">
-                <div class="legend">Available custom themes</div>
-                @if (ThemesService.State.CustomThemes.Any())
+            <div class="ex-swatches">
+                @foreach (var option in ThemeChoices)
                 {
-                    <div class="custom-themes-panel" open>
-                        <div class="summary">
-                            <strong>Your Custom Themes (@ThemesService.State.CustomThemes.Count())</strong>
-                        </div>
-                        <div class="theme-list">
-                            @foreach (var theme in ThemesService.State.CustomThemes)
-                            {
-                                <div class="theme-item">
-                                    <button type="button" @onclick="() => SetTheme(theme)" class="custom-theme-button">
-                                        <FluentIcon Value="@(new Icons.Regular.Size24.CheckmarkCircle())" Class="examples-icon" aria-hidden="true" />
-                                        Apply <strong>@theme</strong>
-                                    </button>
-                                    @if (theme == "neon")
-                                    {
-                                        <button type="button" @onclick='() => RemoveCustomTheme("neon")' class="custom-theme-button remove">
-                                            <FluentIcon Value="@(new Icons.Regular.Size24.DismissCircle())" Class="examples-icon" aria-hidden="true" />
-                                            Remove <strong>neon</strong>
-                                        </button>
-                                    }
-                                </div>
-                            }
-                        </div>
-                    </div>
+                    <button type="button" class="ex-swatch" aria-pressed="@(ThemesService.State.Theme == option.Key ? "true" : "false")" @onclick="() => SetTheme(option.Key)">
+                        <span class="ex-preview ex-preview-@option.Key" aria-hidden="true"><i></i><i></i></span>
+                        <strong>@option.Name</strong>
+                        <small>@option.Hint</small>
+                    </button>
+                }
+            </div>
+        </section>
+
+        <section class="ex-card">
+            <h2>Debounced changes</h2>
+            <p>Rapid clicks within @ThemesService.Options?.DebounceDelay ms are merged, and the last one wins.</p>
+            <div class="ex-actions">
+                <button type="button" class="ex-btn" @onclick='() => ThemesService.DebouncedSetTheme("light", null)'>Set light</button>
+                <button type="button" class="ex-btn" @onclick='() => ThemesService.DebouncedSetTheme("dark", null)'>Set dark</button>
+                <button type="button" class="ex-btn" @onclick="() => ThemesService.DebouncedToggleTheme(null)">Toggle</button>
+            </div>
+        </section>
+
+        <section class="ex-card">
+            <h2>Custom themes</h2>
+            <p>Register "neon" from code with AddCustomThemeAsync, then apply or remove it.</p>
+            <div class="ex-actions">
+                @foreach (var theme in ThemesService.State.CustomThemes.Where(t => t is not ("sepia" or "midnight")))
+                {
+                    <button type="button" class="ex-btn" @onclick="() => SetTheme(theme)">Apply @theme</button>
+                }
+                @if (ThemesService.IsCustomTheme("neon"))
+                {
+                    <button type="button" class="ex-btn ex-btn-quiet" @onclick='() => RemoveCustomTheme("neon")'>Remove neon</button>
                 }
                 else
                 {
-                    <div class="no-themes">No custom themes available.</div>
-                }
-
-                @if (!ThemesService.IsCustomTheme("neon"))
-                {
-                    <button type="button" @onclick="RegisterNeonTheme" class="advanced-button" style="margin-top: 1rem;">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.PaintBrush())" Class="examples-icon" aria-hidden="true" />
-                        <span class="button-title">Register "neon" at runtime</span>
-                        <span class="button-description">Uses Themes.AddCustomThemeAsync with bt-color-* values</span>
-                    </button>
+                    <button type="button" class="ex-btn ex-btn-primary" @onclick="RegisterNeonTheme">Register neon</button>
                 }
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Scheduling Section -->
-    <div class="scheduling-section">
-        <div class="section-title">
-            <FluentIcon Value="@(new Icons.Regular.Size24.CalendarClock())" Class="examples-icon" aria-hidden="true" />
-            Automatic Theme Scheduling
-        </div>
-        <div class="control-panel">
-            <div class="panel-header">
-                <div class="panel-title">Time-Based Theme Management</div>
-                <div class="panel-subtitle">Automatically switch themes based on time of day (only applies while "auto" is selected)</div>
-            </div>
-
-            <div class="field-group">
-                <div class="legend">Schedule Configuration</div>
-                <div class="schedule-toggle">
-                    <label class="toggle-label">
-                        <input type="checkbox" @bind="IsSchedulingEnabled" />
-                        <span class="toggle-text">
-                            <strong>Enable automatic theme scheduling</strong>
-                            <small>Themes will change automatically at specified times</small>
-                        </span>
-                    </label>
+        <section class="ex-card">
+            <h2>Scheduling</h2>
+            <p>Switches themes by time of day while "auto" is selected.</p>
+            <label class="ex-check">
+                <input type="checkbox" @bind="IsSchedulingEnabled" />
+                Enable scheduling
+            </label>
+            @if (IsSchedulingEnabled)
+            {
+                <div class="ex-times">
+                    <label>Light starts <input type="time" @bind="LightStartTime" /></label>
+                    <label>Dark starts <input type="time" @bind="DarkStartTime" /></label>
                 </div>
-
-                @if (IsSchedulingEnabled)
+                @if (providerInitialized)
                 {
-                    <div class="time-settings" open>
-                        <div class="time-settings-header">
-                            <FluentIcon Value="@(new Icons.Regular.Size24.ClockAlarm())" Class="examples-icon" aria-hidden="true" />
-                            Time Settings
-                        </div>
-                        <div class="time-inputs">
-                            <label class="time-label">
-                                <span><FluentIcon Value="@(new Icons.Regular.Size20.WeatherSunny())" Class="examples-icon" aria-hidden="true" /> Light Theme Start Time:</span>
-                                <input type="time" @bind="LightStartTime" />
-                                <small>When to switch to light mode</small>
-                            </label>
-                            <label class="time-label">
-                                <span><FluentIcon Value="@(new Icons.Regular.Size20.WeatherMoon())" Class="examples-icon" aria-hidden="true" /> Dark Theme Start Time:</span>
-                                <input type="time" @bind="DarkStartTime" />
-                                <small>When to switch to dark mode</small>
-                            </label>
-                        </div>
-                        @if (providerInitialized)
-                        {
-                            <div class="system-info" style="margin-top: 0.75rem;">
-                                <div class="info-label">Next scheduled change:</div>
-                                <div class="info-value">@NextScheduleInfo</div>
-                            </div>
-                        }
-                    </div>
+                    <p>Next change: @NextScheduleInfo</p>
                 }
-            </div>
-        </div>
-    </div>
+            }
+        </section>
 
-    <!-- Advanced Controls -->
-    <div class="advanced-section">
-        <div class="section-title">
-            <FluentIcon Value="@(new Icons.Regular.Size24.SettingsCogMultiple())" Class="examples-icon" aria-hidden="true" />
-            Advanced Theme Management
-        </div>
-        <div class="control-panel">
-            <div class="panel-header">
-                <div class="panel-title">Power User Tools</div>
+        <section class="ex-card">
+            <h2>Advanced</h2>
+            <p>Force a theme over the user's choice, cycle through themes or reload state.</p>
+            <div class="ex-actions">
+                <button type="button" class="ex-btn" @onclick='() => ForceTheme("dark")'>Force dark</button>
+                <button type="button" class="ex-btn" @onclick="ClearForcedTheme">Clear forced theme</button>
+                <button type="button" class="ex-btn" @onclick="CycleTheme">Cycle themes</button>
+                <button type="button" class="ex-btn" @onclick="RefreshState">Refresh state</button>
             </div>
-
-            <div class="field-group">
-                <div class="legend">Advanced Operations</div>
-                <div class="advanced-buttons">
-                    <button type="button" @onclick='() => ForceTheme("dark")' class="advanced-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.LockClosed())" Class="examples-icon" Width="32px" aria-hidden="true" />
-                        <span class="button-title">Force Dark Theme</span>
-                        <span class="button-description">Override all settings</span>
-                    </button>
-                    <button type="button" @onclick="ClearForcedTheme" class="advanced-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.DismissCircle())" Class="examples-icon" Width="32px" aria-hidden="true" />
-                        <span class="button-title">Clear Forced Theme</span>
-                        <span class="button-description">Restore normal behavior</span>
-                    </button>
-                    <button type="button" @onclick="CycleTheme" class="advanced-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSync())" Class="examples-icon" Width="32px" aria-hidden="true" />
-                        <span class="button-title">Cycle All Themes</span>
-                        <span class="button-description">Rotate through available options (skips auto)</span>
-                    </button>
-                    <button type="button" @onclick="RefreshState" class="advanced-button">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSyncCircle())" Class="examples-icon" Width="32px" aria-hidden="true" />
-                        <span class="button-title">Refresh System</span>
-                        <span class="button-description">Reload theme state</span>
-                    </button>
-                </div>
-            </div>
-
             @if (providerInitialized)
             {
-                <div class="system-info">
-                    <div class="info-header">
-                        <FluentIcon Value="@(new Icons.Regular.Size24.DocumentBulletList())" Class="examples-icon" aria-hidden="true" />
-                        <strong>System Information</strong>
-                    </div>
-                    <div class="info-grid">
-                        <div class="info-label">Available Themes:</div>
-                        <div class="info-value">@string.Join(", ", ThemesService.State.Themes)</div>
-                        <div class="info-label">Forced Theme:</div>
-                        <div class="info-value">@(ThemesService.State.ForcedTheme ?? "None")</div>
-                        <div class="info-label">Storage Key:</div>
-                        <div class="info-value">@(ThemesService.Options?.StorageKey ?? "theme")</div>
-                    </div>
-                </div>
+                <dl class="ex-info">
+                    <dt>Available</dt><dd>@string.Join(", ", ThemesService.State.Themes)</dd>
+                    <dt>Forced</dt><dd>@(ThemesService.State.ForcedTheme ?? "None")</dd>
+                    <dt>Storage key</dt><dd>@(ThemesService.Options?.StorageKey ?? "theme")</dd>
+                </dl>
             }
-        </div>
-    </div>
+        </section>
 
-    <!-- Activity Log -->
-    <div class="log-section">
-        <div class="section-title">
-            <FluentIcon Value="@(new Icons.Regular.Size24.DocumentBulletList())" Class="examples-icon" aria-hidden="true" />
-            Activity Log
-        </div>
-        <div class="log-panel" open>
-            <div class="log-header">
-                <FluentIcon Value="@(new Icons.Regular.Size24.DocumentBulletList())" Class="examples-icon" aria-hidden="true" />
-                <strong>Recent Events (@eventLog.Count)</strong>
-            </div>
-            <div class="log-container">
+        <section class="ex-card ex-wide">
+            <h2>Activity log (@eventLog.Count)</h2>
+            <div class="ex-log">
                 @if (eventLog.Any())
                 {
                     @foreach (var log in eventLog.TakeLast(50).Reverse())
                     {
-                        <div class="log-entry" style="color: @log.Color;">
-                            <span class="log-time">[@log.Time.ToString("HH:mm:ss.fff")]</span>
-                            <span class="log-message">@log.Message</span>
+                        <div style="color: @log.Color;">
+                            <time>@log.Time.ToString("HH:mm:ss.fff")</time>
+                            <span>@log.Message</span>
                         </div>
                     }
                 }
                 else
                 {
-                    <div class="empty-log">No events logged yet. Start using the theme controls!</div>
+                    <p>No events yet. Pick a theme to see what fires.</p>
                 }
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
 @code {
+    private static readonly (string Key, string Name, string Hint)[] ThemeChoices =
+    [
+        ("light", "Light", "Clean and bright"),
+        ("dark", "Dark", "Easy on the eyes"),
+        ("sepia", "Sepia", "Warm paper"),
+        ("midnight", "Midnight", "Deep indigo"),
+        ("auto", "Auto", "Follows your system")
+    ];
     private bool providerInitialized = false;
 
     // --- Logging ---
@@ -334,10 +160,10 @@
     {
         public DateTime Time { get; set; } = DateTime.Now;
         public string Message { get; set; } = "";
-        public string Color { get; set; } = "black";
+        public string Color { get; set; } = "var(--text-primary)";
     }
 
-    private void LogEvent(string message, string color = "black")
+    private void LogEvent(string message, string color = "var(--text-primary)")
     {
         Console.WriteLine($"LOG: {message}");
         eventLog.Add(new LogEntry { Message = message, Color = color });

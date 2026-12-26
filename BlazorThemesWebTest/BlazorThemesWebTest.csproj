@@ -34,4 +34,10 @@
       Overwrite="true" />
   </Target>
 
+  <!-- Compiles Tailwind on every build (after the BlazorThemes adapter is copied).
+       Skipped if npm install has not been run. -->
+  <Target Name="BuildTailwind" AfterTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and Exists('node_modules')">
+    <Exec Command="npm run css" />
+  </Target>
+
 </Project>

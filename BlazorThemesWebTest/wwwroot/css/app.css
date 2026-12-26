@@ -1,4 +1,4 @@
-﻿/* Modern Theme Switcher Styles */
+/* Modern Theme Switcher Styles */
 
 /* CSS Variables for Light Theme */
 /* ============================================
@@ -327,7 +327,7 @@ body {
 }
 
 /* Focus styles for keyboard navigation */
-.btn:focus-visible,
+.site-btn:focus-visible,
 button:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
@@ -335,7 +335,7 @@ button:focus-visible {
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
-    .btn {
+    .site-btn {
         border: 2px solid currentColor;
     }
 
@@ -901,7 +901,7 @@ button:focus-visible {
             transform: translateY(-2px);
         }
 
-.btn-icon {
+.site-btn-icon {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
@@ -1268,7 +1268,7 @@ code {
     margin-bottom: 3rem;
 }
 
-.btn {
+.site-btn {
     position: relative;
     padding: 1rem 2rem;
     border: none;
@@ -1286,7 +1286,7 @@ code {
     user-select: none;
 }
 
-    .btn::before {
+    .site-btn::before {
         content: '';
         position: absolute;
         top: 0;
@@ -1297,35 +1297,35 @@ code {
         transition: left 0.5s ease;
     }
 
-    .btn:hover::before {
+    .site-btn:hover::before {
         left: 100%;
     }
 
-.btn-primary {
+.site-btn-primary {
     background: var(--gradient-primary);
     color: white;
     box-shadow: var(--shadow-lg);
 }
 
-    .btn-primary:hover {
+    .site-btn-primary:hover {
         transform: translateY(-2px);
         box-shadow: var(--shadow-xl);
     }
 
-.btn-outline {
+.site-btn-outline {
     background: transparent;
     color: var(--text-primary);
     border: 2px solid var(--border-color);
 }
 
-    .btn-outline:hover {
+    .site-btn-outline:hover {
         background: var(--accent-primary-alpha);
         border-color: var(--accent-primary);
         color: var(--accent-primary);
         transform: translateY(-2px);
     }
 
-.btn-text {
+.site-btn-text {
     position: relative;
     z-index: 2;
 }
@@ -1409,7 +1409,7 @@ code {
         align-items: stretch;
     }
 
-    .btn {
+    .site-btn {
         width: 100%;
         max-width: 300px;
         margin: 0 auto;

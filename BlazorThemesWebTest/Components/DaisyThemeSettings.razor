@@ -1,0 +1,47 @@
+@namespace BlazorThemesWebTest.Components.Integrations
+@inherits ThemeAwareComponent
+
+<div class="card card-border bg-base-200 text-base-content">
+  <div class="card-body gap-5">
+    <div class="flex items-center justify-between gap-3">
+      <h3 class="card-title">Appearance</h3>
+      <span class="badge badge-primary capitalize">@State.ResolvedTheme</span>
+    </div>
+
+    <label class="flex items-center justify-between gap-4">
+      <span>Match my system</span>
+      <input type="checkbox" class="toggle toggle-primary" checked="@(State.Theme == "auto")"
+             disabled="@Locked" @onchange="FollowSystem" />
+    </label>
+
+    <label class="flex items-center justify-between gap-4">
+      <span>Dark mode</span>
+      <input type="checkbox" class="toggle toggle-primary" checked="@Themes.IsDarkTheme"
+             disabled="@Locked" @onchange="SetDark" />
+    </label>
+
+    <label class="flex flex-wrap items-center justify-between gap-4">
+      <span>Theme</span>
+      <select class="select w-48 capitalize" value="@State.Theme" disabled="@Locked"
+              @onchange='e => Themes.SetThemeAsync(e.Value?.ToString() ?? "auto")'>
+        @foreach (var theme in State.Themes)
+        {
+          <option value="@theme">@theme</option>
+        }
+      </select>
+    </label>
+
+    <div class="card-actions justify-end">
+      <button type="button" class="btn btn-ghost" disabled="@Locked" @onclick="Themes.CycleThemeAsync">Next theme</button>
+      <button type="button" class="btn btn-primary" disabled="@Locked" @onclick="Themes.SetSystemThemeAsync">Use system theme</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  private Task FollowSystem(ChangeEventArgs e) =>
+      Themes.SetThemeAsync(e.Value is true ? "auto" : State.ResolvedTheme);
+
+  private Task SetDark(ChangeEventArgs e) =>
+      Themes.SetThemeAsync(e.Value is true ? "dark" : "light");
+}
