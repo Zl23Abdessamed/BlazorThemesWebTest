@@ -1,317 +1,528 @@
-﻿@page "/docs"
+@page "/docs"
 @using BlazorThemes.Services
 @inject BlazorThemesService ThemeService
 
+<HeadContent>
+    <link rel="stylesheet" href="css/docs.css" />
+</HeadContent>
+
 <PageTitle>BlazorThemes - Documentation</PageTitle>
 
-<div class="container py-5 docs-page-main-container">
-    <h1 class="mb-4">BlazorThemes --Documentation</h1>
+<div class="docs-page">
+    <div class="docs-container">
+        <header class="docs-intro">
+            <h1>BlazorThemes Documentation <span class="docs-version-badge">v2.0.0 · .NET 10</span></h1>
+        </header>
+
+        <nav class="docs-nav" aria-label="Documentation sections">
+            <a href="#getting-started">Getting Started</a>
+            <a href="#switching-themes">Switching Themes</a>
+            <a href="#render-modes">Render Modes</a>
+            <a href="#reading-state">Reading State</a>
+            <a href="#configuration">Configuration</a>
+            <a href="#styling">Styling</a>
+            <a href="#anti-flash">Anti-flash</a>
+            <a href="#custom-themes">Custom Themes</a>
+            <a href="#forced-themes">Forced Themes</a>
+            <a href="#scheduling">Scheduling</a>
+            <a href="#tailwind">Tailwind</a>
+            <a href="#api-reference">API Reference</a>
+            <a href="#migration">Migration</a>
+            <a href="#best-practices">Best Practices</a>
+        </nav>
 
     <!-- Getting Started -->
-    <section class="mb-5">
+    <section class="docs-section mb-5" id="getting-started">
         <h2 class="mb-3 border-bottom pb-2">Getting Started</h2>
 
-        <div class="card mb-3">
-            <div class="card-body">
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Requirements</h3>
+                <p>BlazorThemes 2.0.0 targets <strong>.NET 10</strong> and needs an interactive Blazor render mode (Server, WebAssembly or Auto) — or a standalone Blazor WebAssembly app, which is what this showcase uses. With static SSR only, theme switching is not available.</p>
+            </div>
+        </div>
+
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
                 <h3 class="card-title">Installation</h3>
                 <p>Add the BlazorThemes package to your project:</p>
                 <pre><code>dotnet add package BlazorThemes</code></pre>
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title">Basic Setup</h3>
-                <p>Add the service in Program.cs:</p>
-                <pre><code>builder.Services.AddBlazorThemes();</code></pre>
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Register the services</h3>
+                <p>In <code>Program.cs</code>:</p>
+                <pre><code>builder.Services.AddBlazorThemes();
 
-                <p class="mt-3">Wrap your app with the ThemeProvider:</p>
-                <pre><code>&lt;ThemeProvider&gt;
+// or with options:
+builder.Services.AddBlazorThemes(options =&gt;
+{
+    options.Themes = new[] { "light", "dark", "auto" };
+    options.StorageKey = "my-app-theme";
+});
+
+// or with a preset:
+builder.Services.AddBlazorThemes(ThemePreset.Enhanced);</code></pre>
+                <p class="mt-3">In <code>_Imports.razor</code> add:</p>
+                <pre><code>@@using BlazorThemes.Components
+@@using BlazorThemes.Services</code></pre>
+            </div>
+        </div>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Wrap your app with the provider</h3>
+                <p>For a standalone WebAssembly app, wrap the <code>Router</code> in <code>App.razor</code>:</p>
+                <pre><code>&lt;BlazorThemesProvider Options="options"&gt;
     &lt;Router AppAssembly="@@typeof(App).Assembly"&gt;
         &lt;Found Context="routeData"&gt;
-            &lt;RouteView RouteData="@@routeData" DefaultLayout="@@typeof(MainLayout)" /&gt;
+            &lt;RouteView RouteData="@@routeData" DefaultLayout="@@typeof(Layout.MainLayout)" /&gt;
+            &lt;FocusOnNavigate RouteData="@@routeData" Selector="h1" /&gt;
         &lt;/Found&gt;
     &lt;/Router&gt;
-&lt;/ThemeProvider&gt;</code></pre>
+&lt;/BlazorThemesProvider&gt;</code></pre>
+                <p class="mt-3">Use <strong>one</strong> provider per page — the browser-side theme engine is a singleton.</p>
             </div>
         </div>
     </section>
 
-    <!-- Basic Usage -->
-    <section class="mb-5">
-        <h2 class="mb-3 border-bottom pb-2">Basic Usage</h2>
+    <!-- Switching themes -->
+    <section class="docs-section mb-5" id="switching-themes">
+        <h2 class="mb-3 border-bottom pb-2">Switching Themes</h2>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Theme Switching</h3>
-                <p>Code to switch themes:</p>
-                <pre><code>// In your component
-@@inject BlazorThemesService ThemeService
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Basic switching</h3>
+                <pre><code>@@inject BlazorThemesService Themes
 
-&lt;button @@onclick="() =&gt; ThemeService.SetThemeAsync("light")"&gt;Light&lt;/button&gt;
-&lt;button @@onclick="() =&gt; ThemeService.SetThemeAsync("dark")"&gt;Dark&lt;/button&gt;
-&lt;button @@onclick="() =&gt; ThemeService.SetThemeAsync("auto")"&gt;System&lt;/button&gt;</code></pre>
+&lt;button @@onclick='() =&gt; Themes.SetThemeAsync("light")'&gt;Light&lt;/button&gt;
+&lt;button @@onclick='() =&gt; Themes.SetThemeAsync("dark")'&gt;Dark&lt;/button&gt;
+&lt;button @@onclick='() =&gt; Themes.SetThemeAsync("auto")'&gt;System&lt;/button&gt;
+
+&lt;button @@onclick="Themes.ToggleThemeAsync"&gt;Toggle&lt;/button&gt;
+&lt;button @@onclick="Themes.CycleThemeAsync"&gt;Cycle (skips auto)&lt;/button&gt;</code></pre>
+                <p class="mt-3">Convenience extensions: <code>SetLightThemeAsync()</code>, <code>SetDarkThemeAsync()</code>, <code>EnableAutoThemeAsync()</code>. For rapid-fire UI there are debounced helpers: <code>DebouncedSetTheme(name)</code> and <code>DebouncedToggleTheme()</code>.</p>
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title">Accessing Theme State</h3>
-                <pre><code>// In your component
-@@if (ThemeService.IsLightTheme) {
-    &lt;div&gt;Light theme is active&lt;/div&gt;
-}
-else if (ThemeService.IsDarkTheme) {
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Selected vs resolved theme</h3>
+                <p><code>Theme</code> is what the user selected (e.g. <code>auto</code>); <code>ResolvedTheme</code> is what is actually applied (e.g. <code>dark</code>). With no saved choice the selection is <code>auto</code> if available, otherwise the first theme in the list. If <code>EnableSystem</code> is false, <code>auto</code> resolves to <code>light</code>.</p>
+                <pre><code>&lt;p&gt;Current theme: @@Themes.CurrentTheme&lt;/p&gt;
+&lt;p&gt;Resolved theme: @@Themes.ResolvedTheme&lt;/p&gt;
+&lt;p&gt;System theme: @@Themes.SystemTheme&lt;/p&gt;
+
+@@if (Themes.IsDarkTheme) {
     &lt;div&gt;Dark theme is active&lt;/div&gt;
-}
-
-&lt;p&gt;Current theme: @@ThemeService.CurrentTheme&lt;/p&gt;
-&lt;p&gt;Resolved theme: @@ThemeService.ResolvedTheme&lt;/p&gt;
-&lt;p&gt;System theme: @@ThemeService.SystemTheme&lt;/p&gt;</code></pre>
+}</code></pre>
             </div>
         </div>
     </section>
 
-    <!-- Advanced Features - Focused on Code Examples -->
-    <section class="mb-5">
-        <h2 class="mb-3 border-bottom pb-2">Advanced Features</h2>
+    <!-- Render modes and prerendering -->
+    <section class="docs-section mb-5" id="render-modes">
+        <h2 class="mb-3 border-bottom pb-2">Render Modes &amp; Prerendering</h2>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Theme Transitions</h3>
-                <p>Implement smooth transitions when changing themes:</p>
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Where to put the provider</h3>
+                <p>The provider must be <strong>inside an interactive render tree</strong>:</p>
+                <table class="table table-sm docs-table">
+                    <thead><tr><th>Your setup</th><th>Where the provider goes</th></tr></thead>
+                    <tbody>
+                        <tr><td>Global interactivity (<code>Routes</code> has <code>@@rendermode</code>)</td><td>Around <code>Router</code> in Routes.razor, or in MainLayout.razor</td></tr>
+                        <tr><td>Per-page interactivity</td><td>Inside an interactive component</td></tr>
+                        <tr><td>Standalone WebAssembly</td><td>Around <code>Router</code> in App.razor</td></tr>
+                        <tr><td>Static SSR only</td><td>Theme switching is not available</td></tr>
+                    </tbody>
+                </table>
+                <p class="mt-3">Never wrap <code>&lt;Routes @@rendermode="..." /&gt;</code> in App.razor with the provider: App.razor is static, so the provider would never initialize.</p>
+            </div>
+        </div>
 
-                <h4 class="mt-4">Fade Transition</h4>
-                <pre><code>// Simple fade transition
-await ThemeService.SetThemeWithTransitionAsync(
-    "dark", 
-    ThemeTransitionType.Fade,
-    300); // Duration in milliseconds</code></pre>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Prerendering behavior</h3>
+                <p>Prerendering can stay enabled. During prerender there is no browser, so <code>State</code> holds placeholders (<code>Theme</code> is <code>light</code>, <code>Themes</code> is empty) and theme operations return false until initialization finishes. Do not call <code>InitializeAsync</code> yourself — the provider handles it.</p>
+                <p>To run code once themes are ready, use the provider's <code>OnProviderInitialized</code> callback or the service's <code>OnInitialized</code> event. To hide content until the theme is ready:</p>
+                <pre><code>&lt;BlazorThemesProvider RenderChildrenBeforeInitialized="false"&gt;
+    &lt;LoadingContent&gt;
+        &lt;p&gt;Loading...&lt;/p&gt;
+    &lt;/LoadingContent&gt;
+    &lt;ChildContent&gt;
+        &lt;Router AppAssembly="@@typeof(Program).Assembly"&gt;...&lt;/Router&gt;
+    &lt;/ChildContent&gt;
+&lt;/BlazorThemesProvider&gt;</code></pre>
+                <p class="mt-3">The default is <code>true</code>. With <code>false</code>, the prerendered HTML contains only the loading content, which hurts perceived speed and SEO.</p>
+            </div>
+        </div>
+    </section>
 
-                <h4 class="mt-4">Slide Transition</h4>
-                <pre><code>// Slide transition
-await ThemeService.SetThemeWithTransitionAsync(
-    "light", 
-    ThemeTransitionType.Slide,
-    400);</code></pre>
+    <!-- Reading state -->
+    <section class="docs-section mb-5" id="reading-state">
+        <h2 class="mb-3 border-bottom pb-2">Reading State &amp; Reacting to Changes</h2>
 
-                <h4 class="mt-4">Ripple Effect</h4>
-                <pre><code>// Ripple effect from click position
-@@inject IJSRuntime JSRuntime
-
-&lt;button @@onclick="HandleRippleClick"&gt;Toggle with Ripple&lt;/button&gt;
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Cascading ThemeState (recommended)</h3>
+                <pre><code>&lt;p&gt;Selected: @@ThemeState?.Theme, applied: @@ThemeState?.ResolvedTheme&lt;/p&gt;
 
 @@code {
-    private async Task HandleRippleClick(MouseEventArgs e)
-    {
-        await ThemeService.SetThemeWithRippleAsync(
-            ThemeService.GetNextTheme(),
-            e.ClientX,
-            e.ClientY);
-    }
+    [CascadingParameter(Name = "ThemeState")]
+    public ThemeState? ThemeState { get; set; }
 }</code></pre>
             </div>
         </div>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Scheduled Themes</h3>
-                <p>Automatically change themes based on time of day:</p>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Service events</h3>
+                <p><code>OnThemeChanged</code> is not raised for the initial state, so handle <code>OnInitialized</code> too:</p>
+                <pre><code>@@inject BlazorThemesService Themes
+@@implements IDisposable
 
-                <h4 class="mt-4">Enable Scheduling</h4>
-                <pre><code>// In Program.cs
-builder.Services.AddBlazorThemes(options =&gt; {
-    options.EnableScheduling = true;
-    options.ScheduleConfig = new ThemeScheduleConfig {
-        LightStart = "06:00",
-        DarkStart = "18:00",
-        Timezone = "local"
-    };
-});</code></pre>
-
-                <h4 class="mt-4">Toggle Scheduling at Runtime</h4>
-                <pre><code>// Toggle scheduling in your component
-&lt;button @@onclick="ToggleScheduling"&gt;
-    @@(ThemeService.IsSchedulingEnabled ? "Disable" : "Enable") Scheduling
-&lt;/button&gt;
+&lt;p&gt;@@Themes.ResolvedTheme&lt;/p&gt;
 
 @@code {
-    private async Task ToggleScheduling()
+    protected override void OnInitialized()
     {
-        await ThemeService.EnableSchedulingAsync(!ThemeService.IsSchedulingEnabled);
+        Themes.OnThemeChanged += HandleChanged;
+        Themes.OnInitialized += Refresh;
+    }
+
+    private void HandleChanged(ThemeState state) =&gt; Refresh();
+
+    private void Refresh() =&gt; _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Themes.OnThemeChanged -= HandleChanged;
+        Themes.OnInitialized -= Refresh;
     }
 }</code></pre>
-            </div>
-        </div>
-
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Custom Themes</h3>
-                <p>Create and register your own themes:</p>
-
-                <h4 class="mt-4">Register Custom Theme</h4>
-                <pre><code>// In your component or initialization logic
-protected override async Task OnInitializedAsync()
-{
-    await ThemeService.AddCustomThemeAsync("midnight", new Dictionary&lt;string, string&gt; 
-    {
-        ["--background"] = "#0a192f",
-        ["--text"] = "#ccd6f6",
-        ["--primary"] = "#64ffda"
-    });
-}</code></pre>
-
-                <h4 class="mt-4">Use Custom Theme</h4>
-                <pre><code>// Switch to your custom theme
-await ThemeService.SetThemeAsync("midnight");</code></pre>
-
-                <h4 class="mt-4">Remove Custom Theme</h4>
-                <pre><code>// Remove a custom theme
-await ThemeService.RemoveCustomThemeAsync("midnight");</code></pre>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title">Forced Themes</h3>
-                <p>Override user preferences for specific contexts:</p>
-
-                <pre><code>// Force a specific theme
-await ThemeService.ForceThemeAsync("dark");
-
-// Clear forced theme (return to user preference)
-await ThemeService.ClearForcedThemeAsync();</code></pre>
+                <p class="mt-3">The provider also offers the callbacks <code>OnThemeChanged</code>, <code>OnSystemThemeChanged</code> and <code>OnProviderInitialized</code>.</p>
             </div>
         </div>
     </section>
 
     <!-- Configuration -->
-    <section class="mb-5">
-        <h2 class="mb-3 border-bottom pb-2">Configuration Options</h2>
+    <section class="docs-section mb-5" id="configuration">
+        <h2 class="mb-3 border-bottom pb-2">Configuration</h2>
 
-        <div class="card">
-            <div class="card-body">
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
                 <h3 class="card-title">ThemeOptions</h3>
-                <pre><code>new ThemeOptions {
-    // Available themes
-    Themes = new[] { "light", "dark", "auto", "custom1", "custom2" },
-    
-    // Custom themes (will be added to available themes)
-    CustomThemes = new[] { "custom1", "custom2" },
-    
-    // Local storage key
-    StorageKey = "theme",
-    
-    // HTML attribute name
-    AttributeName = "data-theme",
-    
-    // Enable system preference detection
-    EnableSystem = true,
-    
-    // Update color-scheme meta tag
-    EnableColorScheme = true,
-    
-    // Disable transitions during initial load
-    DisableTransitionOnChange = true,
-    
-    // Forced theme (overrides user preference)
-    ForcedTheme = null,
-    
-    // CSP nonce for injected styles
-    Nonce = null,
-    
-    // Debounce delay for theme operations (ms)
-    DebounceDelay = 150,
-    
-    // Default transition duration (ms)
-    TransitionDuration = 300,
-    
-    // Default transition type
-    TransitionType = "fade",
-    
-    // Enable scheduled theme changes
-    EnableScheduling = false,
-    
-    // Scheduling configuration
-    ScheduleConfig = new ThemeScheduleConfig {
-        LightStart = "06:00",
-        DarkStart = "18:00",
-        Timezone = "local"
-    }
+                <table class="table table-sm docs-table">
+                    <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>Themes</code></td><td>string[]</td><td>light, dark, auto</td><td>Available themes</td></tr>
+                        <tr><td><code>CustomThemes</code></td><td>string[]</td><td>empty</td><td>Custom theme names, added to Themes</td></tr>
+                        <tr><td><code>StorageKey</code></td><td>string</td><td>theme</td><td>localStorage key</td></tr>
+                        <tr><td><code>AttributeName</code></td><td>string</td><td>data-theme</td><td>Attribute set on &lt;html&gt;</td></tr>
+                        <tr><td><code>EnableSystem</code></td><td>bool</td><td>true</td><td>Follow the OS for auto</td></tr>
+                        <tr><td><code>EnableColorScheme</code></td><td>bool</td><td>true</td><td>Set CSS color-scheme and its meta tag</td></tr>
+                        <tr><td><code>ForcedTheme</code></td><td>string?</td><td>null</td><td>Theme that overrides the user's choice</td></tr>
+                        <tr><td><code>Nonce</code></td><td>string?</td><td>null</td><td>CSP nonce for custom theme &lt;style&gt; elements</td></tr>
+                        <tr><td><code>DebounceDelay</code></td><td>int</td><td>150</td><td>Milliseconds, for debounced calls and browser events</td></tr>
+                        <tr><td><code>EnableScheduling</code></td><td>bool</td><td>false</td><td>Time-based switching</td></tr>
+                        <tr><td><code>ScheduleConfig</code></td><td>ThemeScheduleConfig?</td><td>null</td><td>Start times (06:00 / 18:00 if unset)</td></tr>
+                    </tbody>
+                </table>
+                <p class="mt-3">It can also come from configuration (<code>AddBlazorThemes(builder.Configuration)</code>, section "ThemeOptions") or from presets: <code>Basic</code> (light/dark only), <code>Enhanced</code> (adds auto), <code>Scheduled</code> (Enhanced + scheduling) and <code>MultiTheme</code> (adds sepia and high-contrast — you supply their CSS).</p>
+            </div>
+        </div>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Provider parameters</h3>
+                <p><code>Options</code>, <code>ChildContent</code>, <code>LoadingContent</code>, <code>RenderChildrenBeforeInitialized</code>, <code>OnThemeChanged</code>, <code>OnSystemThemeChanged</code>, <code>OnProviderInitialized</code>, <code>EnableScheduling</code>, <code>LightStartTime</code>, <code>DarkStartTime</code>, <code>DebounceDelay</code>.</p>
+                <p>Explicit parameters (such as <code>EnableScheduling</code>) override <code>Options</code>, which replaces the options registered in DI, which replace the library defaults. Options are read once, at initialization.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Styling -->
+    <section class="docs-section mb-5" id="styling">
+        <h2 class="mb-3 border-bottom pb-2">Styling</h2>
+
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">What BlazorThemes sets on &lt;html&gt;</h3>
+                <ul>
+                    <li><code>data-theme</code> and <code>data-theme-resolved</code>, both with the applied theme name (never <code>auto</code>)</li>
+                    <li>the class <code>theme-&lt;name&gt;</code>, plus <code>dark</code> when the applied theme is dark</li>
+                    <li>the <code>--bt-color-*</code> CSS variables (and the legacy <code>--theme-name</code>)</li>
+                </ul>
+                <table class="table table-sm docs-table">
+                    <thead><tr><th>Variable</th><th>Light</th><th>Dark</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>--bt-color-primary</code></td><td>#2563eb</td><td>#60a5fa</td></tr>
+                        <tr><td><code>--bt-color-secondary</code></td><td>#7c3aed</td><td>#a78bfa</td></tr>
+                        <tr><td><code>--bt-color-accent</code></td><td>#0891b2</td><td>#22d3ee</td></tr>
+                        <tr><td><code>--bt-color-background</code></td><td>#ffffff</td><td>#0f172a</td></tr>
+                        <tr><td><code>--bt-color-surface</code></td><td>#f8fafc</td><td>#1e293b</td></tr>
+                        <tr><td><code>--bt-color-foreground</code></td><td>#0f172a</td><td>#f8fafc</td></tr>
+                        <tr><td><code>--bt-color-muted</code></td><td>#64748b</td><td>#94a3b8</td></tr>
+                        <tr><td><code>--bt-color-border</code></td><td>#e2e8f0</td><td>#334155</td></tr>
+                    </tbody>
+                </table>
+                <pre><code>body {
+    background: var(--bt-color-background);
+    color: var(--bt-color-foreground);
+}
+
+[data-theme="dark"] .logo {
+    filter: invert(1);
 }</code></pre>
+                <p class="mt-3">The built-in light and dark variables are set inline on <code>&lt;html&gt;</code>, so overriding them from a stylesheet needs <code>!important</code>:</p>
+                <pre><code>[data-theme="dark"] {
+    --bt-color-primary: #f472b6 !important;
+}</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Anti-flash -->
+    <section class="docs-section mb-5" id="anti-flash">
+        <h2 class="mb-3 border-bottom pb-2">Preventing a Flash of the Wrong Theme</h2>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>Without help, the theme is applied only after Blazor becomes interactive. Add the resolver script to <code>&lt;head&gt;</code>, <strong>before your stylesheets</strong>. In standalone WebAssembly, put it in <code>wwwroot/index.html</code>:</p>
+                <pre><code>&lt;script src="_content/BlazorThemes/BlazorThemesThemeResolver.js"
+        data-blazor-themes-bootstrap
+        data-storage-key="theme"
+        data-attribute-name="data-theme"
+        data-enable-system="true"
+        data-enable-color-scheme="true"
+        data-themes='["light","dark","auto"]'&gt;&lt;/script&gt;</code></pre>
+                <p class="mt-3">The script cannot read your C# options, so <strong>keep these attributes in sync</strong> with them. Include custom theme names in <code>data-themes</code>, and add <code>data-forced-theme="dark"</code> if you force a theme. It does not know about schedules or runtime-registered theme values, so those apply after startup.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom themes -->
+    <section class="docs-section mb-5" id="custom-themes">
+        <h2 class="mb-3 border-bottom pb-2">Custom Themes</h2>
+
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Declare the names first</h3>
+                <p>Declare custom theme names in <code>options.CustomThemes</code>, otherwise they are lost after a refresh:</p>
+                <pre><code>builder.Services.AddBlazorThemes(options =&gt;
+{
+    options.CustomThemes = new[] { "sepia", "midnight" };
+});</code></pre>
+            </div>
+        </div>
+
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Option A - define them in CSS (recommended)</h3>
+                <p>The theme applies before first paint and needs no extra JS:</p>
+                <pre><code>[data-theme="midnight"] {
+    --bt-color-background: #020617 !important;
+    --bt-color-surface: #0f172a !important;
+    --bt-color-foreground: #e2e8f0 !important;
+    --bt-color-primary: #818cf8 !important;
+    --bt-color-border: #1e293b !important;
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Option B - register them at runtime</h3>
+                <pre><code>var added = await Themes.AddCustomThemeAsync("neon", new Dictionary&lt;string, string&gt;
+{
+    ["bt-color-background"] = "#0a0a12",
+    ["bt-color-primary"] = "#f0abfc",
+    ["bt-color-surface"] = "#161623"
+});</code></pre>
+                <p class="mt-3">Keys become CSS custom properties. Only <code>bt-color-*</code> keys feed the built-in tokens and Tailwind utilities. Calling it again for the same name updates the values; it returns false for a built-in theme name. Values are inserted into CSS as written, so never pass untrusted input, and use simple names (letters, digits, hyphens). Custom themes do not add the <code>dark</code> class, and runtime registrations are not persisted. Remove with <code>RemoveCustomThemeAsync("neon")</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Forced themes -->
+    <section class="docs-section mb-5" id="forced-themes">
+        <h2 class="mb-3 border-bottom pb-2">Forced Themes</h2>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>A forced theme overrides the user's choice without erasing it — useful for print views, kiosks or preview panes:</p>
+                <pre><code>// Force a specific theme (must be in the available list)
+await Themes.ForceThemeAsync("dark");
+
+// Clear it and return to the user's preference
+await Themes.ClearForcedThemeAsync();</code></pre>
+                <p class="mt-3">While a theme is forced, <code>SetThemeAsync</code> returns true but does not change the applied theme.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scheduling -->
+    <section class="docs-section mb-5" id="scheduling">
+        <h2 class="mb-3 border-bottom pb-2">Scheduling</h2>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>Time-based switching only applies while <code>auto</code> is selected and no theme is forced. The schedule is checked every minute, so changes can lag by up to a minute, and times use the browser's local timezone:</p>
+                <pre><code>// Configure at startup
+builder.Services.AddBlazorThemes(options =&gt; {
+    options.EnableScheduling = true;
+    options.ScheduleConfig = new ThemeScheduleConfig {
+        LightStart = "06:00",
+        DarkStart = "18:00"
+    };
+});
+
+// Or at runtime
+await Themes.SetScheduleAsync("07:00", "19:30");
+await Themes.EnableSchedulingAsync(false);
+
+// Query the schedule
+var theme = Themes.GetScheduledThemeAt(DateTime.Now.AddHours(3));
+TimeSpan? remaining = Themes.GetTimeUntilNextScheduledChange();</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tailwind -->
+    <section class="docs-section mb-5" id="tailwind">
+        <h2 class="mb-3 border-bottom pb-2">Tailwind CSS v4 <span class="docs-new-badge">new in 2.0</span></h2>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>The adapter is optional and only supports Tailwind v4 (v3 is not supported). BlazorThemes does not install Tailwind or Node.js for you.</p>
+                <ol>
+                    <li>Run <code>dotnet build</code> once — the package copies the adapter to <code>obj/BlazorThemes/Tailwind/BlazorThemes.Tailwind.css</code>. Don't extract or copy anything yourself.</li>
+                    <li>Install Tailwind: <pre><code>npm install -D tailwindcss @@tailwindcss/cli</code></pre></li>
+                    <li>Create <code>Styles/tailwind.css</code>:<pre><code>@@import "tailwindcss";
+@@import "../obj/BlazorThemes/Tailwind/BlazorThemes.Tailwind.css";
+@@source "../Components";</code></pre></li>
+                    <li>Compile, and link the output in your page:<pre><code>npx @@tailwindcss/cli -i ./Styles/tailwind.css -o ./wwwroot/css/tailwind.css --watch</code></pre></li>
+                </ol>
+                <p class="mt-3">You get the colors <code>primary</code>, <code>secondary</code>, <code>accent</code>, <code>background</code>, <code>surface</code>, <code>foreground</code>, <code>muted</code> and <code>border</code> for utilities such as <code>bg-surface</code>, <code>text-foreground</code> and <code>border-border</code>:</p>
+                <pre><code>&lt;article class="border border-border bg-surface text-foreground"&gt;
+    &lt;h2 class="text-primary"&gt;Theme-aware content&lt;/h2&gt;
+&lt;/article&gt;</code></pre>
+                <p class="mt-3">The <code>dark:</code> variant follows the app's <code>.dark</code> class instead of the system setting, and you can add custom theme variants:</p>
+                <pre><code>@@custom-variant theme-midnight (
+  [data-theme="midnight"] &amp;,
+  [data-theme="midnight"] &amp; *
+);</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- API reference -->
+    <section class="docs-section mb-5" id="api-reference">
+        <h2 class="mb-3 border-bottom pb-2">API Reference</h2>
+
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">BlazorThemesService</h3>
+                <p>Registered as scoped — do not dispose it manually.</p>
+                <h5 class="mt-3">Switching</h5>
+                <pre><code>Task&lt;bool&gt; SetThemeAsync(string themeName)
+Task ToggleThemeAsync()
+Task SetSystemThemeAsync()
+Task&lt;bool&gt; CycleThemeAsync()          // skips auto
+void DebouncedSetTheme(string themeName, int? delayMs = null)
+void DebouncedToggleTheme(int? delayMs = null)
+
+// extension methods
+SetLightThemeAsync() / SetDarkThemeAsync() / EnableAutoThemeAsync()</code></pre>
+                <h5 class="mt-3">Querying</h5>
+                <pre><code>string GetNextTheme()
+string GetPreviousTheme()
+bool IsThemeAvailable(string theme)
+bool IsCustomTheme(string theme)</code></pre>
+                <h5 class="mt-3">Custom themes</h5>
+                <pre><code>Task&lt;bool&gt; AddCustomThemeAsync(string themeName, Dictionary&lt;string, string&gt; themeConfig)
+Task RemoveCustomThemeAsync(string themeName)</code></pre>
+                <h5 class="mt-3">Forcing &amp; scheduling</h5>
+                <pre><code>Task ForceThemeAsync(string theme)
+Task ClearForcedThemeAsync()
+Task EnableSchedulingAsync(bool enable)
+Task SetScheduleAsync(string lightStart, string darkStart, string? timezone = null)
+Task SetScheduleAsync(ThemeScheduleConfig scheduleConfig)
+string? GetScheduledThemeAt(DateTime dateTime)
+TimeSpan? GetTimeUntilNextScheduledChange()</code></pre>
+                <h5 class="mt-3">Other</h5>
+                <pre><code>Task RefreshStateAsync()
+Task InitializeAsync(ThemeOptions options)   // called by the provider, don't call it yourself</code></pre>
+                <h5 class="mt-3">Properties &amp; events</h5>
+                <pre><code>ThemeState State
+ThemeOptions Options
+string CurrentTheme / ResolvedTheme / SystemTheme / ForcedTheme
+IEnumerable&lt;string&gt; AvailableThemes
+bool IsSystemTheme / IsDarkTheme / IsLightTheme / IsSchedulingEnabled
+
+event Action&lt;ThemeState&gt; OnThemeChanged
+event Action&lt;string&gt; OnSystemThemeChanged
+event Action OnInitialized</code></pre>
+            </div>
+        </div>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">ThemeState</h3>
+                <pre><code>ThemeState {
+    string Theme, ResolvedTheme, SystemTheme, ForcedTheme;
+    string[] Themes, CustomThemes;
+    bool EnableSystem, SchedulingEnabled;
+    ThemeScheduleConfig ScheduleConfig;
+}</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Migration -->
+    <section class="docs-section mb-5" id="migration">
+        <h2 class="mb-3 border-bottom pb-2">Migrating from 1.x</h2>
+
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <p>Version 2.0 contains breaking changes. The highlights:</p>
+                <ul>
+                    <li><strong>.NET 10 required.</strong> Update your project to <code>net10.0</code>.</li>
+                    <li><strong>Transitions were removed.</strong> <code>SetThemeWithTransitionAsync</code>, <code>ToggleThemeWithTransitionAsync</code>, <code>SetThemeWithRippleAsync</code>, <code>ThemeTransitionType</code> and the <code>TransitionType</code> / <code>TransitionDuration</code> / <code>DisableTransitionOnChange</code> options no longer exist. Theme changes now swap instantly (with a CSS <code>transition</code> on your own styles if you want one).</li>
+                    <li><strong>Renamed provider.</strong> Use <code>BlazorThemesProvider</code> with <code>Options</code>; the old <code>ThemeProvider</code> name is gone.</li>
+                    <li><strong>Schedule config.</strong> <code>SetScheduleAsync</code> now takes times directly or a <code>ThemeScheduleConfig</code>; check <code>Timezone</code> handling (times use the browser's local timezone).</li>
+                    <li><strong>New styling contract.</strong> The library now sets <code>data-theme-resolved</code>, <code>theme-&lt;name&gt;</code> / <code>dark</code> classes and the <code>--bt-color-*</code> tokens — migrate CSS that relied on old variable names.</li>
+                </ul>
+                <p class="mt-3">Read the full migration guide in the repository: <a href="https://github.com/Zl23Abdessamed/BlazorThemes/blob/main/docs/migrations/1.x-to-2.0.md" target="_blank" rel="noopener noreferrer">docs/migrations/1.x-to-2.0.md</a>.</p>
             </div>
         </div>
     </section>
 
     <!-- Best Practices -->
-    <section>
+    <section class="docs-section" id="best-practices">
         <h2 class="mb-3 border-bottom pb-2">Best Practices</h2>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Theme-Aware Components</h3>
-                <pre><code>// Use CSS variables for theme-specific styling
-.component {
-    background-color: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-// In component code
-@@if (ThemeService.IsDarkTheme) {
-    &lt;div class="dark-overlay"&gt;...&lt;/div&gt;
+        <div class="docs-card mb-3">
+            <div class="docs-card-body">
+                <h3 class="card-title">Theme-aware components</h3>
+                <p>Use the CSS variables so components react without re-rendering, and keep theme logic out of first-paint branches during prerendering:</p>
+                <pre><code>.component {
+    background: var(--bt-color-surface);
+    color: var(--bt-color-foreground);
+    border: 1px solid var(--bt-color-border);
 }</code></pre>
             </div>
         </div>
 
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="card-title">Theme Initialization</h3>
-                <pre><code>// In MainLayout.razor
-@@inherits LayoutComponentBase
-@@inject BlazorThemesService ThemeService
-
-&lt;div class="@@(ThemeService.IsDarkTheme ? "dark-layout" : "light-layout")"&gt;
-    @@Body
-&lt;/div&gt;
-
-@@code {
-    protected override async Task OnInitializedAsync()
-    {
-        // Optional: Add custom themes at startup
-        await ThemeService.AddCustomThemeAsync("sunset", new Dictionary&lt;string, string&gt; {
-            ["--background"] = "#ff7e5f",
-            ["--text"] = "#2c3e50"
-        });
-    }
-}</code></pre>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title">Handling Transitions</h3>
-                <pre><code>// Subscribe to transition state changes
-protected override void OnInitialized()
-{
-    ThemeService.OnTransitionStateChanged += HandleTransitionChange;
-}
-
-private void HandleTransitionChange(bool isTransitioning)
-{
-    if (isTransitioning) 
-    {
-    }
-    else 
-    {
-    }
-}
-
-public void Dispose()
-{
-    ThemeService.OnTransitionStateChanged -= HandleTransitionChange;
-}</code></pre>
+        <div class="docs-card">
+            <div class="docs-card-body">
+                <h3 class="card-title">Keep the resolver in sync</h3>
+                <p>Whenever you change <code>Themes</code>, <code>CustomThemes</code>, <code>StorageKey</code> or <code>AttributeName</code>, update the matching <code>data-*</code> attributes of the bootstrap script. A mismatch is the most common cause of a flash of the wrong theme.</p>
             </div>
         </div>
     </section>
+</div>
 </div>

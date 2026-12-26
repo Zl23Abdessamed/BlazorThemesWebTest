@@ -1,6 +1,10 @@
-﻿@page "/"
+@page "/"
 @using BlazorThemes.Services
-@inject BlazorThemes.Services.BlazorThemesService ThemeService
+@inject BlazorThemesService ThemeService
+
+<HeadContent>
+    <link rel="stylesheet" href="css/home.css" />
+</HeadContent>
 
 <div class="theme-showcase">
     <!-- Hero Section -->
@@ -10,7 +14,7 @@
         <div class="container">
             <div class="hero-content">
                 <div class="logo-container">
-                    <img src="/BlazorThemesWebTest/BlazorThemes.png" alt="BlazorThemes Logo" class="blazor-themes-logo" />
+                    <img src="BlazorThemes.png" alt="BlazorThemes Logo" class="blazor-themes-logo" />
                 </div>
 
                 <h1 class="hero-title">
@@ -18,8 +22,14 @@
                 </h1>
 
                 <p class="hero-subtitle">
-                    Elevate your Blazor applications with professional theme management
+                    Theme management for Blazor on .NET 10: light, dark, system and custom themes with persistence, scheduling and Tailwind CSS v4 support
                 </p>
+
+                <div class="hero-badges">
+                    <span class="badge-item">.NET 10</span>
+                    <span class="badge-item">v2.0.0</span>
+                    <span class="badge-item">MIT</span>
+                </div>
 
                 <!-- Theme Controls -->
                 <div class="theme-controls">
@@ -55,40 +65,46 @@
 
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                        </svg>
-                    </div>
                     <h3 class="feature-title">Theme Switching</h3>
                     <p class="feature-description">
-                        Easily switch between light and dark themes with a simple API.
+                        Easily switch between light, dark, system and custom themes with a simple async API. The applied theme is written to
+                        <code>data-theme</code> on <code>&lt;html&gt;</code> so plain CSS reacts instantly.
                     </p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
                     <h3 class="feature-title">Smart Scheduling</h3>
                     <p class="feature-description">
-                        Automatically switch themes based on time of day.
-                        Perfect for light/dark mode scheduling.
+                        Automatically switch themes based on time of day. Perfect for light/dark mode scheduling, checked every minute with no timers of your own.
                     </p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
-                        </svg>
-                    </div>
                     <h3 class="feature-title">Custom Themes</h3>
                     <p class="feature-description">
-                        Create and apply your own themes with custom CSS variables.
-                        Extend beyond standard light/dark modes.
+                        Create and apply your own themes with custom CSS variables or register them at runtime. Extend beyond standard light/dark modes.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 class="feature-title">Tailwind CSS v4</h3>
+                    <p class="feature-description">
+                        Optional adapter that maps the built-in <code>--bt-color-*</code> tokens to Tailwind utilities like
+                        <code>bg-surface</code> and <code>text-foreground</code>, with <code>dark:</code> variants that follow the app.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 class="feature-title">Persistence &amp; Sync</h3>
+                    <p class="feature-description">
+                        The selected theme is saved in localStorage and synced across every open tab of the site automatically. An optional head script even prevents the first-paint flash.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 class="feature-title">Faster in 2.0</h3>
+                    <p class="feature-description">
+                        Version 2.0.0 targets .NET 10, drops the old transition machinery and streamlines the JavaScript interop for lighter, snappier theme switching.
                     </p>
                 </div>
             </div>
@@ -171,7 +187,7 @@
             </div>
         </div>
     </section>
-   
+
 </div>
 
 @code {

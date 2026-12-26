@@ -1,12 +1,11 @@
-﻿@inject NavigationManager Navigation
+@inject NavigationManager Navigation
 
 <div class="notfound-container">
     <div class="notfound-background-decoration"></div>
     <div class="container">
         <div class="notfound-content">
-            <div class="notfound-icon">
+            <div class="notfound-code">
                 <div class="error-number">404</div>
-                <div class="error-decoration"></div>
             </div>
             <div class="notfound-text">
                 <h1 class="notfound-title">Oops! Page Not Found</h1>
@@ -23,17 +22,17 @@
             <div class="search-suggestions">
                 <h4 class="suggestions-title">Popular Pages</h4>
                 <div class="suggestions-grid">
-                    <a href="/" class="suggestion-card">
+                    <a href="" class="suggestion-card">
                         <span class="suggestion-title">Home</span>
                         <span class="suggestion-description">Return to homepage</span>
                     </a>
-                    <a href="/about" class="suggestion-card">
-                        <span class="suggestion-title">About</span>
-                        <span class="suggestion-description">Learn more about us</span>
+                    <a href="docs" class="suggestion-card">
+                        <span class="suggestion-title">Docs</span>
+                        <span class="suggestion-description">Read the documentation</span>
                     </a>
-                    <a href="/contact" class="suggestion-card">
-                        <span class="suggestion-title">Contact</span>
-                        <span class="suggestion-description">Get in touch</span>
+                    <a href="examples" class="suggestion-card">
+                        <span class="suggestion-title">Examples</span>
+                        <span class="suggestion-description">See the library in action</span>
                     </a>
                 </div>
             </div>
@@ -44,11 +43,11 @@
 @code {
     private void GoHome()
     {
-        Navigation.NavigateTo("/BlazorThemesWebTest");
+        Navigation.NavigateTo("/");
     }
 
     private void GoBack()
     {
-        Navigation.NavigateTo("/BlazorThemesWebTest", replace: true);
+        Navigation.NavigateTo("/", replace: true);
     }
 }

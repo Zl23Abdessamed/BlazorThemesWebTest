@@ -1,26 +1,37 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-	  <PublishTrimmed>false</PublishTrimmed>
-	  <PublishReadyToRun>false</PublishReadyToRun>
-	  <BlazorCacheBootResources>false</BlazorCacheBootResources>
+    <RootNamespace>BlazorThemesWebTest</RootNamespace>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <BlazorCacheBootResources>false</BlazorCacheBootResources>
   </PropertyGroup>
-	<ItemGroup>
-		<Content Remove="wwwroot\favicon.png" />
-	</ItemGroup>
 
-	<ItemGroup>
-		<None Include="wwwroot\favicon.png" />
-	</ItemGroup>
-
-
-	<ItemGroup>
-    <PackageReference Include="BlazorThemes" Version="1.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.6" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="9.0.6" PrivateAssets="all" />
+  <ItemGroup>
+    <PackageReference Include="BlazorThemes" Version="2.0.0" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="5.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <!-- wwwroot/index.html and 404.html use <base href="/" /> for local `dotnet run`.
+         At publish time this target swaps in the GitHub Pages base href so the
+         deployed site resolves assets under /BlazorThemesWebTest/. -->
+    <PublishedBaseHref>https://zl23abdessamed.github.io/BlazorThemesWebTest/</PublishedBaseHref>
+  </PropertyGroup>
+
+  <Target Name="ApplyPublishedBaseHref" AfterTargets="Publish">
+    <ItemGroup>
+      <_PublishedEntryFile Include="$(PublishDir)wwwroot\index.html;$(PublishDir)wwwroot\404.html" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="%(_PublishedEntryFile.Identity)"
+      Lines="$([System.IO.File]::ReadAllText(%(_PublishedEntryFile.Identity)).Replace('&lt;base href=&quot;/&quot; /&gt;', '&lt;base href=&quot;$(PublishedBaseHref)&quot; /&gt;'))"
+      Overwrite="true" />
+  </Target>
 
 </Project>
